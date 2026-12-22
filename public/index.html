@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BGTI KRONIC 2K27 — Official Hackathon Portal</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A2E73'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='36' font-weight='800' fill='white'%3EK%3C/text%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- QRious: Lightweight client-side QR Code generator (canvas) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgti: {
+              navy: '#0A2E73',
+              blue: '#1D4ED8',
+              red: '#DC2626',
+              crimson: '#EF4444',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    /* Subtle glassmorphism card */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-card:hover {
+      border-color: rgba(29, 78, 216, 0.45);
+    }
+    /* Ambient glowing orbs */
+    .hero-glow-blue {
+      background: radial-gradient(circle, rgba(29, 78, 216, 0.32) 0%, rgba(10, 46, 115, 0.12) 45%, transparent 72%);
+    }
+    .hero-glow-red {
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.28) 0%, rgba(239, 68, 68, 0.08) 45%, transparent 72%);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e3a8a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #1D4ED8;
+    }
+    /* Clean print styling for Digital Entry Pass */
+    @media print {
+      body > *:not(#ticket-modal) { display: none !important; }
+      #ticket-modal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
+      #ticket-modal > div { background: #fff !important; color: #0f172a !important; border: 2px solid #0A2E73 !important; box-shadow: none !important; max-width: 100% !important; }
+      #ticket-modal .bg-slate-950, #ticket-modal .bg-slate-900 { background: #f8fafc !important; border-color: #cbd5e1 !important; }
+      #ticket-modal .text-white, #ticket-modal .text-slate-200, #ticket-modal .text-slate-300 { color: #0f172a !important; }
+      #ticket-modal .text-blue-400, #ticket-modal .text-blue-300 { color: #0A2E73 !important; }
+      #ticket-modal button, #ticket-modal a { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ==================== LIVE ANNOUNCEMENTS BANNER ==================== -->
+  <div id="announcement-banner" class="hidden bg-gradient-to-r from-[#0A2E73] via-[#1D4ED8] to-[#DC2626] text-white border-b border-blue-400/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wider shrink-0">
+          <i class="fa-solid fa-bullhorn mr-1"></i> Live
+        </span>
+        <span id="announcement-banner-text" class="font-medium truncate"></span>
+        <span id="announcement-banner-time" class="text-[11px] text-blue-100/80 hidden sm:inline shrink-0"></span>
+      </div>
+      <a href="#announcements-mentor" class="text-[11px] font-semibold underline underline-offset-2 hover:text-blue-100 shrink-0">View all</a>
+    </div>
+  </div>
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Brand Logo -->
+        <a href="#home" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0A2E73] via-[#1D4ED8] to-[#DC2626] flex items-center justify-center shadow-lg shadow-blue-900/40 group-hover:scale-105 transition-transform">
+            <span class="font-display font-extrabold text-white text-lg tracking-tight">K</span>
+          </div>
+          <div class="leading-tight">
+            <div class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white">
+              BGTI <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-red-400">KRONIC 2K27</span>
+            </div>
+            <div class="text-[11px] text-slate-400 hidden sm:block">Brilliant Group of Technical Institutions</div>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden xl:flex items-center gap-0.5">
+          <a href="#home" class="px-2 py-2 text-[13px] font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition">Home</a>
+          <a href="#themes" class="px-2 py-2 text-[13px] font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition">Themes</a>
+          <a href="#problems" class="px-2 py-2 text-[13px] font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition">Problems</a>
+          <a href="#schedule" class="px-2 py-2 text-[13px] font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition">Schedule</a>
+          <a href="#prizes" class="px-2 py-2 text-[13px] font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition">Prizes</a>
+          <a href="#faq" class="px-2 py-2 text-[13px] font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition">FAQ</a>
+          <a href="#announcements-mentor" class="px-2 py-2 text-[13px] font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition">Live Desk</a>
+          <a href="#projects" class="px-2 py-2 text-[13px] font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition">Projects</a>
+          <a href="#leaderboard" class="px-2 py-2 text-[13px] font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition">Leaderboard</a>
+          <a href="#register" class="px-2 py-2 text-[13px] font-medium text-blue-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition">Register</a>
+        </nav>
+
+        <!-- Actions: Test Portal Functions Badge + Account + Mobile Menu -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="open-test-suite-nav" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#0A2E73] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#DC2626] text-white border border-blue-400/30 shadow-lg shadow-blue-900/30 transition-all cursor-pointer">
+            <i class="fa-solid fa-vial-circle-check text-red-300"></i>
+            <span class="hidden sm:inline">Test Portal Functions</span>
+            <span class="sm:hidden">Tests</span>
+            <span id="nav-test-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-white/15 text-blue-100">11 Checks</span>
+          </button>
+
+          <button id="account-btn" type="button" title="Organizer / Judge Sign In" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 hover:border-blue-500/50 transition cursor-pointer">
+            <i id="account-btn-icon" class="fa-solid fa-user-shield text-red-400"></i>
+            <span id="account-btn-label" class="hidden md:inline">Organizer Login</span>
+          </button>
+
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="xl:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+            <i class="fa-solid fa-bars text-xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Menu -->
+    <div id="mobile-menu" class="hidden xl:hidden border-t border-slate-800 bg-slate-950/95 backdrop-blur-xl px-4 py-3 space-y-1">
+      <a href="#home" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Home</a>
+      <a href="#themes" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Themes</a>
+      <a href="#problems" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Problem Statements</a>
+      <a href="#schedule" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Schedule</a>
+      <a href="#prizes" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Prizes</a>
+      <a href="#faq" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Rules &amp; FAQ</a>
+      <a href="#announcements-mentor" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Live Desk</a>
+      <a href="#projects" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Project Submission</a>
+      <a href="#leaderboard" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Leaderboard</a>
+      <a href="#register" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Register</a>
+      <button id="mobile-account-btn" type="button" class="w-full text-left block px-3 py-2.5 rounded-lg text-sm font-semibold text-red-300 hover:bg-slate-800 cursor-pointer">
+        <i class="fa-solid fa-user-shield mr-2"></i> Organizer / Judge Login
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="home" class="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
+    <!-- Decorative Ambient Orbs -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full hero-glow-blue"></div>
+    <div class="pointer-events-none absolute top-10 -right-24 w-[440px] h-[440px] rounded-full hero-glow-red"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-4xl mx-auto">
+        <!-- Event Pill Badge -->
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-blue-500/30 text-xs sm:text-sm font-medium text-blue-200 mb-6 shadow-md">
+          <span class="w-2 h-2 rounded-full bg-[#EF4444] animate-pulse"></span>
+          <span>Kronohack 2K27 &bull; Brilliant Hackathon</span>
+          <span class="text-slate-500">|</span>
+          <span class="text-red-300 font-semibold">Deadline: Jan 5, 2027</span>
+        </div>
+
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-7xl tracking-tight text-white leading-[1.08] mb-5">
+          BGTI <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#EF4444]">KRONIC 2K27</span>
+        </h1>
+        <p class="text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto mb-8 leading-relaxed">
+          12-Hour National Level Innovation Sprint hosted by
+          <strong class="text-white">Brilliant Group of Technical Institutions (BGTI)</strong>,
+          Abdullapurmet, Hyderabad.
+        </p>
+
+        <!-- Key Event Metadata Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-10 text-left">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center gap-2 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-1">
+              <i class="fa-regular fa-calendar-check"></i> Date
+            </div>
+            <div class="font-display font-bold text-white text-sm sm:text-base">January 23, 2027</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center gap-2 text-red-400 text-xs font-semibold uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-location-dot"></i> Venue
+            </div>
+            <div class="font-display font-bold text-white text-sm sm:text-base">Main Auditorium, Bril Campus</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center gap-2 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-users"></i> Team Size
+            </div>
+            <div class="font-display font-bold text-white text-sm sm:text-base">2 to 4 Members</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center gap-2 text-red-400 text-xs font-semibold uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-indian-rupee-sign"></i> Fee
+            </div>
+            <div class="font-display font-bold text-white text-sm sm:text-base">₹600/- per team</div>
+          </div>
+        </div>
+
+        <!-- Live Countdown Timer -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 max-w-2xl mx-auto mb-10 border border-blue-500/25 shadow-2xl shadow-blue-950/50">
+          <div class="flex items-center justify-center gap-2 text-xs uppercase tracking-widest text-slate-400 font-semibold mb-4">
+            <i class="fa-regular fa-clock text-[#EF4444]"></i>
+            <span>Countdown to Kickoff &bull; Jan 23, 2027 at 9:00 AM IST</span>
+          </div>
+          <div id="countdown-timer" class="grid grid-cols-4 gap-2 sm:gap-4">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl py-3 px-2 sm:py-4">
+              <div id="cd-days" class="font-display font-extrabold text-2xl sm:text-4xl text-white">--</div>
+              <div class="text-[11px] sm:text-xs text-blue-400 uppercase tracking-wider mt-1">Days</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl py-3 px-2 sm:py-4">
+              <div id="cd-hours" class="font-display font-extrabold text-2xl sm:text-4xl text-white">--</div>
+              <div class="text-[11px] sm:text-xs text-blue-400 uppercase tracking-wider mt-1">Hours</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl py-3 px-2 sm:py-4">
+              <div id="cd-minutes" class="font-display font-extrabold text-2xl sm:text-4xl text-white">--</div>
+              <div class="text-[11px] sm:text-xs text-red-400 uppercase tracking-wider mt-1">Minutes</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl py-3 px-2 sm:py-4">
+              <div id="cd-seconds" class="font-display font-extrabold text-2xl sm:text-4xl text-red-400">--</div>
+              <div class="text-[11px] sm:text-xs text-red-400 uppercase tracking-wider mt-1">Seconds</div>
+            </div>
+          </div>
+          <p id="countdown-status" class="text-xs text-emerald-400 mt-3 font-medium">
+            <i class="fa-solid fa-circle text-[8px] mr-1 animate-pulse"></i> Live IST timer active
+          </p>
+        </div>
+
+        <!-- Hero CTA Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <a href="#register" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#DC2626] to-[#EF4444] hover:from-[#B91C1C] hover:to-[#DC2626] shadow-xl shadow-red-900/40 transition-all hover:-translate-y-0.5">
+            <i class="fa-solid fa-rocket"></i> Register Your Team (₹600/-)
+          </a>
+          <a href="#problems" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base text-white glass-card hover:bg-slate-800/80 border border-blue-500/40 transition-all">
+            <i class="fa-solid fa-lightbulb text-blue-400"></i> Explore Problem Statements
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6 OFFICIAL HACKATHON THEMES ==================== -->
+  <section id="themes" class="py-16 sm:py-20 border-t border-slate-800/70 bg-slate-950/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-blue-950 text-blue-300 border border-blue-700/40 mb-3">
+          Official Tracks
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-3">Six Hackathon Themes</h2>
+        <p class="text-slate-400 text-sm sm:text-base">
+          Click any theme card to jump straight to its curated problem statements.
+        </p>
+      </div>
+
+      <div id="themes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PROBLEM STATEMENT EXPLORER ==================== -->
+  <section id="problems" class="py-16 sm:py-20 border-t border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-red-950 text-red-300 border border-red-700/40 mb-3">
+            Official 300-Statement Bank (Featured Sample)
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Problem Statements</h2>
+          <p class="text-slate-400 text-sm sm:text-base mt-1">
+            Filter by domain, search by keyword, and select an official <span class="font-mono text-blue-300">KH27-*</span> statement to pre-fill your registration.
+          </p>
+        </div>
+        <!-- Search Input -->
+        <div class="relative w-full md:w-80">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input
+            id="problem-search"
+            type="text"
+            placeholder="Search problem statements..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-400 transition"
+          />
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div id="theme-filter-bar" class="flex flex-wrap gap-2 mb-8">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Problem Statement Cards Grid -->
+      <div id="problems-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <div id="no-problems-msg" class="hidden text-center py-12 glass-card rounded-2xl">
+        <i class="fa-solid fa-folder-open text-3xl text-slate-500 mb-3"></i>
+        <p class="text-slate-300 font-medium">No matching problem statements found.</p>
+        <button id="reset-filters-btn" type="button" class="mt-3 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-700 hover:bg-blue-600 text-white transition">
+          Reset Filters
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 12-HOUR SPRINT SCHEDULE TIMELINE ==================== -->
+  <section id="schedule" class="py-16 sm:py-20 border-t border-slate-800/70 bg-slate-950/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-blue-950 text-blue-300 border border-blue-700/40 mb-3">
+          January 23, 2027 &bull; Main Auditorium
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-3">12-Hour Sprint Schedule</h2>
+        <p class="text-slate-400 text-sm sm:text-base">
+          From morning check-in to the grand prize distribution ceremony at Bril Campus, Abdullapurmet.
+        </p>
+      </div>
+
+      <div class="relative border-l-2 border-blue-800/70 ml-4 sm:ml-6 space-y-6">
+        <!-- Schedule items injected via JS -->
+        <div id="schedule-timeline" class="space-y-6"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PRIZES & REWARDS SECTION ==================== -->
+  <section id="prizes" class="py-16 sm:py-20 border-t border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700/40 mb-3">
+          Rewards &amp; Recognition
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-3">Prizes &amp; Perks</h2>
+        <p class="text-slate-400 text-sm sm:text-base">
+          Exciting cash prizes, winner trophies, internship opportunities, and certificates for every participant.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-3xl p-6 border border-slate-700/70 text-center flex flex-col justify-between md:mt-6">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-slate-800 text-slate-200 flex items-center justify-center text-2xl mx-auto mb-4">
+              <i class="fa-solid fa-medal"></i>
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">2nd Place &bull; Runner Up</div>
+            <div class="font-display font-extrabold text-3xl text-white mt-2">₹15,000/-</div>
+            <p class="text-xs text-slate-400 mt-2">Cash Prize + Trophy + Merit Certificate + Tech Goodies</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-7 border-2 border-amber-500/60 bg-gradient-to-b from-amber-950/30 to-slate-900/90 text-center shadow-2xl shadow-amber-950/30">
+          <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-3">Grand Champion</div>
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">1st Place &bull; Winner</div>
+          <div class="font-display font-extrabold text-4xl text-white mt-2">₹25,000/-</div>
+          <p class="text-xs text-slate-300 mt-2">Cash Prize + Champion Trophy + Internship Shortlist + Goodie Kit</p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 border border-slate-700/70 text-center flex flex-col justify-between md:mt-6">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-orange-950/80 text-orange-400 flex items-center justify-center text-2xl mx-auto mb-4">
+              <i class="fa-solid fa-award"></i>
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-300">3rd Place &bull; 2nd Runner Up</div>
+            <div class="font-display font-extrabold text-3xl text-white mt-2">₹10,000/-</div>
+            <p class="text-xs text-slate-400 mt-2">Cash Prize + Trophy + Merit Certificate + Tech Goodies</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <i class="fa-solid fa-certificate text-blue-400 text-lg"></i>
+          <span class="text-slate-300"><strong class="text-white">Participation Certificates</strong> for all verified attendees.</span>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <i class="fa-solid fa-utensils text-emerald-400 text-lg"></i>
+          <span class="text-slate-300"><strong class="text-white">Meals &amp; High-Speed Wi-Fi</strong> included for the 12-hour sprint.</span>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <i class="fa-solid fa-briefcase text-red-400 text-lg"></i>
+          <span class="text-slate-300"><strong class="text-white">Special Track Awards</strong> for Best UI/UX &amp; Best Freshman Team.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== RULES & FAQ ACCORDION ==================== -->
+  <section id="faq" class="py-16 sm:py-20 border-t border-slate-800/70 bg-slate-950/60">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-blue-950 text-blue-300 border border-blue-700/40 mb-3">
+          Need To Know
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-3">Rules &amp; FAQ</h2>
+        <p class="text-slate-400 text-sm sm:text-base">
+          Important guidelines before arriving at Bril Campus, Abdullapurmet.
+        </p>
+      </div>
+
+      <div id="faq-accordion" class="space-y-3">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ANNOUNCEMENTS & MENTOR HELP QUEUE ==================== -->
+  <section id="announcements-mentor" class="py-16 sm:py-20 border-t border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-blue-950 text-blue-300 border border-blue-700/40 mb-3">
+          Live Event Operations
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-3">Announcements &amp; Mentor Queue</h2>
+        <p class="text-slate-400 text-sm sm:text-base">
+          Real-time updates from organizers and an on-demand help queue for teams to request mentor support.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Live Announcements Panel -->
+        <div class="glass-card rounded-3xl p-6 border border-slate-800 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+              <i class="fa-solid fa-bullhorn text-[#EF4444]"></i> Live Announcements
+            </h3>
+            <span id="announcement-count-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-950 text-red-300 border border-red-800/60">0 Updates</span>
+          </div>
+
+          <form id="announcement-form" class="hidden flex flex-col sm:flex-row gap-2 mb-5">
+            <input id="announcement-input" type="text" required maxlength="400" placeholder='e.g., "Lunch served in Block A"'
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white placeholder-slate-500" />
+            <button id="announcement-post-btn" type="submit" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#0A2E73] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#DC2626] transition shrink-0 cursor-pointer">
+              <i class="fa-solid fa-paper-plane mr-1"></i> Post
+            </button>
+          </form>
+          <div id="announcement-lock" class="mb-5 p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span class="text-xs text-slate-400"><i class="fa-solid fa-lock text-blue-400 mr-1.5"></i> Announcements are posted by organizers only.</span>
+            <button id="announcement-login-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-700 hover:bg-blue-600 text-white transition cursor-pointer">
+              <i class="fa-solid fa-right-to-bracket mr-1"></i> Organizer Sign In
+            </button>
+          </div>
+
+          <div id="announcements-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Mentor Request Queue Panel -->
+        <div class="glass-card rounded-3xl p-6 border border-slate-800 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+              <i class="fa-solid fa-headset text-blue-400"></i> Mentor Help Queue
+            </h3>
+            <span id="mentor-open-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-950 text-blue-300 border border-blue-700/50">0 Open</span>
+          </div>
+
+          <form id="mentor-request-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5">
+            <input id="mentor-team-input" type="text" required placeholder="Team Name"
+              class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500" />
+            <input id="mentor-table-input" type="text" required placeholder="Table # (e.g., T-12)"
+              class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500" />
+            <select id="mentor-category-input" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-xs sm:text-sm text-white">
+              <option value="AI/ML">AI/ML</option>
+              <option value="Backend">Backend</option>
+              <option value="Frontend / UI">Frontend / UI</option>
+              <option value="IoT / Hardware">IoT / Hardware</option>
+              <option value="Pitch">Pitch</option>
+            </select>
+            <input id="mentor-issue-input" type="text" required placeholder="Short description of issue..."
+              class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#DC2626] to-[#EF4444] hover:from-[#B91C1C] hover:to-[#DC2626] transition cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i> Raise Ticket
+            </button>
+          </form>
+
+          <div id="mentor-queue-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== REGISTRATION & DIRECTORY TABS ==================== -->
+  <section id="register" class="py-16 sm:py-20 border-t border-slate-800/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-red-950 text-red-300 border border-red-700/40 mb-3">
+          Registration Deadline: Jan 5, 2027
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-3">Team Registration</h2>
+        <p class="text-slate-400 text-sm sm:text-base">
+          Register your team of 2 to 4 members for ₹600/- per team. Instant digital pass generated on submission.
+        </p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex justify-center mb-8">
+        <div class="inline-flex p-1 rounded-2xl bg-slate-900 border border-slate-800">
+          <button id="tab-register-btn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#0A2E73] to-[#1D4ED8] text-white shadow transition">
+            <i class="fa-solid fa-pen-to-square mr-1.5"></i> Register Team
+          </button>
+          <button id="tab-directory-btn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition">
+            <i class="fa-solid fa-list-check mr-1.5"></i> Registered Teams (<span id="directory-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: Registration Form -->
+      <div id="tab-register-panel" class="glass-card rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl border border-slate-800">
+        <!-- 3-Step Visual Progress Indicator -->
+        <div class="mb-8">
+          <div class="grid grid-cols-3 gap-2 sm:gap-4 items-center">
+            <div id="step-indicator-1" class="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-2xl bg-blue-950/70 border border-blue-500/50 transition">
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-[#1D4ED8] to-[#0A2E73] text-white text-xs sm:text-sm font-bold flex items-center justify-center shrink-0">1</span>
+              <div class="leading-tight min-w-0">
+                <div class="text-[11px] sm:text-xs font-bold text-white truncate">Team Details</div>
+                <div class="text-[10px] text-blue-300 hidden sm:block">2–4 Members</div>
+              </div>
+            </div>
+            <div id="step-indicator-2" class="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-2xl bg-slate-900/60 border border-slate-800 transition">
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-800 text-slate-400 text-xs sm:text-sm font-bold flex items-center justify-center shrink-0">2</span>
+              <div class="leading-tight min-w-0">
+                <div class="text-[11px] sm:text-xs font-bold text-slate-400 truncate">Pay ₹600</div>
+                <div class="text-[10px] text-slate-500 hidden sm:block">UPI QR / App</div>
+              </div>
+            </div>
+            <div id="step-indicator-3" class="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-2xl bg-slate-900/60 border border-slate-800 transition">
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-800 text-slate-400 text-xs sm:text-sm font-bold flex items-center justify-center shrink-0">3</span>
+              <div class="leading-tight min-w-0">
+                <div class="text-[11px] sm:text-xs font-bold text-slate-400 truncate">Verify UTR</div>
+                <div class="text-[10px] text-slate-500 hidden sm:block">ID & Screenshot</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 1: TEAM DETAILS FORM -->
+        <form id="registration-form" novalidate class="space-y-6">
+          <!-- Row 1: Team Name & College -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="teamName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Team Name <span class="text-red-400">*</span></label>
+              <input id="teamName" name="teamName" type="text" required placeholder="e.g., Quantum Builders"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-500" />
+              <p class="field-error hidden text-xs text-red-400 mt-1"></p>
+            </div>
+            <div>
+              <label for="collegeName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">College / Institution Name <span class="text-red-400">*</span></label>
+              <input id="collegeName" name="collegeName" type="text" required placeholder="e.g., BGTI, Abdullapurmet, Hyderabad"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-500" />
+              <p class="field-error hidden text-xs text-red-400 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Row 2: Theme & Problem Statement -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="themeSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Hackathon Theme / Domain <span class="text-red-400">*</span></label>
+              <select id="themeSelect" name="themeSelect" required
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white">
+                <option value="">-- Select a Theme --</option>
+              </select>
+              <p class="field-error hidden text-xs text-red-400 mt-1"></p>
+            </div>
+            <div>
+              <label for="problemSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Selected Problem Statement <span class="text-red-400">*</span></label>
+              <input id="problemSelect" name="problemSelect" type="text" required placeholder="Pick from Challenge Bank or type custom title"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-500" />
+              <p class="field-error hidden text-xs text-red-400 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Row 3: Team Size & Leader Details -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div>
+              <label for="teamSize" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Team Size (2–4 Members) <span class="text-red-400">*</span></label>
+              <select id="teamSize" name="teamSize" required
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white">
+                <option value="2">2 Members</option>
+                <option value="3">3 Members</option>
+                <option value="4" selected>4 Members</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label for="leaderName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Team Leader Full Name <span class="text-red-400">*</span></label>
+              <input id="leaderName" name="leaderName" type="text" required placeholder="e.g., Sai Kiran Reddy"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-500" />
+              <p class="field-error hidden text-xs text-red-400 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Row 4: Leader Email & Phone -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="leaderEmail" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Leader Email Address <span class="text-red-400">*</span></label>
+              <input id="leaderEmail" name="leaderEmail" type="email" required placeholder="e.g., team@example.edu.in"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-500" />
+              <p class="field-error hidden text-xs text-red-400 mt-1"></p>
+            </div>
+            <div>
+              <label for="leaderPhone" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Leader Phone Number (10 digits) <span class="text-red-400">*</span></label>
+              <input id="leaderPhone" name="leaderPhone" type="tel" required placeholder="e.g., 9876543210"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-500" />
+              <p class="field-error hidden text-xs text-red-400 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Dynamic Team Members Container -->
+          <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5">
+            <h4 class="font-display font-bold text-sm text-white mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-user-group text-blue-400"></i> Additional Team Members
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="member2" class="block text-xs font-medium text-slate-400 mb-1.5">Member 2 Name <span class="text-red-400">*</span></label>
+                <input id="member2" name="member2" type="text" required placeholder="Full Name"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white" />
+                <p class="field-error hidden text-xs text-red-400 mt-1"></p>
+              </div>
+              <div id="member3-wrapper">
+                <label for="member3" class="block text-xs font-medium text-slate-400 mb-1.5">Member 3 Name <span class="text-red-400">*</span></label>
+                <input id="member3" name="member3" type="text" placeholder="Full Name"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white" />
+                <p class="field-error hidden text-xs text-red-400 mt-1"></p>
+              </div>
+              <div id="member4-wrapper">
+                <label for="member4" class="block text-xs font-medium text-slate-400 mb-1.5">Member 4 Name <span class="text-red-400">*</span></label>
+                <input id="member4" name="member4" type="text" placeholder="Full Name"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white" />
+                <p class="field-error hidden text-xs text-red-400 mt-1"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Fee Summary & Submit -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-slate-800">
+            <div class="text-center sm:text-left">
+              <div class="text-xs uppercase tracking-wider text-slate-400">Total Registration Fee</div>
+              <div class="font-display font-extrabold text-2xl text-white flex items-center justify-center sm:justify-start gap-2">
+                <span class="text-emerald-400">₹600/-</span>
+                <span class="text-xs font-normal text-slate-400">(Flat per team of <span id="fee-team-size">4</span>)</span>
+              </div>
+            </div>
+            <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#DC2626] to-[#EF4444] hover:from-[#B91C1C] hover:to-[#DC2626] shadow-lg shadow-red-900/40 transition-all cursor-pointer">
+              <i class="fa-solid fa-arrow-right mr-2"></i> Register Team &amp; Proceed to Pay
+            </button>
+          </div>
+        </form>
+
+        <!-- STEP 2: PAYMENT SCREEN (REAL UPI QR & DETAILS) -->
+        <div id="payment-step" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-950 text-blue-300 border border-blue-700/40 mb-1">Step 2 of 3</span>
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Scan &amp; Pay Registration Fee</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Complete the payment of <strong class="text-emerald-400">₹600/-</strong> using any UPI app, then click <strong class="text-white">Complete Payment</strong>.</p>
+            </div>
+            <button id="back-to-step1-btn" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 transition">
+              <i class="fa-solid fa-arrow-left mr-1"></i> Edit Details
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <!-- Crisp White QR Card -->
+            <div class="bg-white rounded-3xl p-6 text-slate-900 shadow-2xl border-4 border-blue-500/30 flex flex-col items-center text-center max-w-sm mx-auto w-full">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold mb-3 border border-indigo-200">
+                <i class="fa-solid fa-bolt text-indigo-600"></i> super.money &bull; Any UPI App
+              </div>
+              <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 shadow-inner mb-3">
+                <canvas id="upi-qr-canvas" width="210" height="210" class="w-[210px] h-[210px] block rounded-lg"></canvas>
+              </div>
+              <div class="font-display font-extrabold text-sm tracking-wide text-slate-900 uppercase">AKARAPU SWAPANTH KUM</div>
+              <div class="text-xs font-mono font-semibold text-indigo-700 mt-0.5">8332091729@superyes</div>
+              <div class="mt-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                Amount: ₹600.00 INR
+              </div>
+            </div>
+
+            <!-- UPI Details & Actions -->
+            <div class="space-y-4">
+              <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400">Draft Team</span>
+                  <strong id="pay-draft-team" class="text-white"></strong>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400">Payee Name</span>
+                  <strong class="text-white">AKARAPU SWAPANTH KUM</strong>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400">Amount Payable</span>
+                  <strong class="text-emerald-400 text-base">₹600/-</strong>
+                </div>
+                <div class="pt-2 border-t border-slate-800">
+                  <div class="text-[11px] text-slate-400 mb-1.5">UPI ID (Click to Copy)</div>
+                  <div class="flex items-center gap-2">
+                    <code id="upi-id-text" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-blue-500/40 font-mono text-xs sm:text-sm font-bold text-blue-300 truncate">8332091729@superyes</code>
+                    <button id="copy-upi-btn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shrink-0 cursor-pointer">
+                      <i class="fa-regular fa-copy mr-1"></i> Copy
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Supported UPI App Badges -->
+              <div class="space-y-2">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tap an app to pay ₹600 automatically</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <a id="upi-gpay-link" href="tez://upi/pay?pa=8332091729@superyes&pn=AKARAPU%20SWAPANTH%20KUM&am=600&cu=INR&tn=BGTI%20KRONIC%202K27" data-upi-app="GPay" class="upi-launch-btn px-2.5 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-950/70 border border-slate-700 hover:border-blue-500/50 text-center text-xs font-semibold text-white transition">
+                    GPay
+                  </a>
+                  <a id="upi-phonepe-link" href="phonepe://pay?pa=8332091729@superyes&pn=AKARAPU%20SWAPANTH%20KUM&am=600&cu=INR&tn=BGTI%20KRONIC%202K27" data-upi-app="PhonePe" class="upi-launch-btn px-2.5 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-950/70 border border-slate-700 hover:border-indigo-500/50 text-center text-xs font-semibold text-white transition">
+                    PhonePe
+                  </a>
+                  <a id="upi-paytm-link" href="paytmmp://pay?pa=8332091729@superyes&pn=AKARAPU%20SWAPANTH%20KUM&am=600&cu=INR&tn=BGTI%20KRONIC%202K27" data-upi-app="Paytm" class="upi-launch-btn px-2.5 py-2.5 rounded-xl bg-slate-900 hover:bg-sky-950/70 border border-slate-700 hover:border-sky-500/50 text-center text-xs font-semibold text-white transition">
+                    Paytm
+                  </a>
+                </div>
+              </div>
+
+              <!-- Deep-Link Open in UPI App + Complete Payment -->
+              <div class="space-y-2.5 pt-1">
+                <a id="open-upi-app-link" href="upi://pay?pa=8332091729@superyes&pn=AKARAPU%20SWAPANTH%20KUM&am=600&cu=INR&tn=BGTI%20KRONIC%202K27" data-upi-app="UPI App" class="upi-launch-btn w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-blue-200 bg-blue-950/80 border border-blue-500/40 hover:bg-blue-900/70 transition">
+                  <i class="fa-solid fa-mobile-screen-button"></i> Open Any UPI App &amp; Pay ₹600
+                </a>
+                <button id="complete-payment-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#DC2626] to-[#EF4444] hover:from-[#B91C1C] hover:to-[#DC2626] shadow-lg shadow-red-900/40 transition cursor-pointer">
+                  <i class="fa-solid fa-circle-check"></i> Complete Payment &rarr; Verify UTR
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400">
+                <i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> After paying ₹600/-, save your <strong class="text-slate-200">12-digit UTR / Transaction ID</strong> and a screenshot for Step 3.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: UTR ID & SCREENSHOT VERIFICATION -->
+        <form id="verify-form" novalidate class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-950 text-red-300 border border-red-700/40 mb-1">Step 3 of 3</span>
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Submit UTR ID &amp; Screenshot</h3>
+              <p class="text-xs text-slate-400 mt-0.5">We'll generate your digital entry pass and notify the organizer immediately.</p>
+            </div>
+            <button id="back-to-step2-btn" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 transition">
+              <i class="fa-solid fa-arrow-left mr-1"></i> Back to QR
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="utrInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                12-Character UTR / Transaction ID <span class="text-red-400">*</span>
+              </label>
+              <input id="utrInput" name="utrInput" type="text" maxlength="12" required autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="e.g., 435612345678"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm font-mono tracking-widest text-white placeholder-slate-500 uppercase" />
+              <p id="utr-status" class="hidden text-xs mt-1"></p>
+              <p id="utr-error" class="hidden text-xs text-red-400 mt-1"></p>
+              <p class="text-[11px] text-slate-400 mt-1.5">Find this 12-character reference ID in your UPI app receipt. Duplicate UTRs are rejected automatically.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                Organizer Notification <span class="text-slate-500 font-normal">(Automatic)</span>
+              </label>
+              <div class="px-4 py-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300 flex items-start gap-2.5 leading-relaxed">
+                <i class="fa-solid fa-envelope-circle-check text-emerald-400 mt-0.5 shrink-0"></i>
+                <span>Registration details &amp; payment screenshot are automatically emailed to <strong class="text-white">akarapuswapanth98@gmail.com</strong>, and a Pass ID confirmation is sent to your leader email.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screenshot Upload Dropzone -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+              Payment Screenshot <span class="text-red-400">*</span>
+            </label>
+            <div id="screenshot-dropzone" class="relative border-2 border-dashed border-slate-700 hover:border-blue-500/60 rounded-2xl p-6 text-center bg-slate-900/50 transition cursor-pointer">
+              <input id="screenshotInput" type="file" accept="image/*" class="hidden" />
+              <div id="dropzone-placeholder" class="space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-blue-950/80 border border-blue-700/40 text-blue-400 flex items-center justify-center mx-auto text-xl">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <div class="text-sm font-semibold text-white">Click to upload or drag &amp; drop screenshot</div>
+                <div class="text-xs text-slate-400">PNG, JPG, JPEG, or WebP (3 MB max)</div>
+              </div>
+              <div id="screenshot-preview-wrap" class="hidden flex flex-col sm:flex-row items-center gap-4 text-left">
+                <img id="screenshot-preview-img" src="" alt="Payment screenshot preview" class="w-28 h-28 object-cover rounded-xl border border-slate-700 bg-slate-950 shrink-0" />
+                <div class="flex-1 min-w-0">
+                  <div id="screenshot-file-name" class="text-sm font-semibold text-white truncate"></div>
+                  <div id="screenshot-file-size" class="text-xs text-emerald-400 mt-0.5"></div>
+                  <button id="remove-screenshot-btn" type="button" class="mt-2 px-3 py-1 rounded-lg text-xs font-semibold bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-800/60 transition cursor-pointer">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p id="screenshot-error" class="hidden text-xs text-red-400 mt-1"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-slate-800">
+            <div class="text-xs text-slate-400">
+              Submitting verification for <strong id="verify-draft-team" class="text-white">—</strong> &bull; <strong class="text-emerald-400">₹600/-</strong>
+            </div>
+            <button id="submit-verification-btn" type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#0A2E73] via-[#1D4ED8] to-[#DC2626] hover:opacity-95 shadow-lg shadow-blue-900/40 transition cursor-pointer">
+              <i class="fa-solid fa-paper-plane mr-2"></i> Submit Verification
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: Registered Teams Directory -->
+      <div id="tab-directory-panel" class="hidden glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-800 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-xl text-white">Registered Teams Directory</h3>
+            <p id="sync-status-badge" class="inline-flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
+              <i class="fa-solid fa-rotate text-blue-400 text-[10px]"></i> Sync: Connecting&hellip;
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="toggle-organizer-view-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer">
+              <i class="fa-solid fa-user-shield mr-1 text-blue-400"></i> Organizer View: <span id="organizer-view-state">OFF</span>
+            </button>
+            <button id="export-csv-btn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white transition cursor-pointer">
+              <i class="fa-solid fa-file-csv mr-1"></i> Export CSV
+            </button>
+            <button id="open-checkin-btn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-600 text-white transition cursor-pointer">
+              <i class="fa-solid fa-qrcode mr-1"></i> QR Check-In
+            </button>
+            <button id="open-test-records-btn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-950 hover:bg-red-900 text-red-300 border border-red-800/60 transition cursor-pointer">
+              <i class="fa-solid fa-flask-vial mr-1"></i> Test Records
+            </button>
+          </div>
+        </div>
+
+        <!-- Organizer Live Revenue & Headcount Stats -->
+        <div id="organizer-stats-bar" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[11px] text-slate-400 uppercase tracking-wider">Total Teams</div>
+            <div id="stat-total-teams" class="font-display font-extrabold text-2xl text-white mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[11px] text-slate-400 uppercase tracking-wider">Headcount</div>
+            <div id="stat-headcount" class="font-display font-extrabold text-2xl text-blue-400 mt-1">0 ppl</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-800/50">
+            <div class="text-[11px] text-emerald-300 uppercase tracking-wider">Verified Revenue</div>
+            <div id="stat-verified-rev" class="font-display font-extrabold text-2xl text-emerald-400 mt-1">₹0</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-950/30 border border-amber-800/50">
+            <div class="text-[11px] text-amber-300 uppercase tracking-wider">Pending Fees</div>
+            <div id="stat-pending-rev" class="font-display font-extrabold text-2xl text-amber-400 mt-1">₹0</div>
+          </div>
+        </div>
+
+        <div id="directory-empty" class="text-center py-12 text-slate-400">
+          <i class="fa-solid fa-users-slash text-3xl text-slate-600 mb-3"></i>
+          <p class="font-medium text-sm">No teams registered yet.</p>
+        </div>
+
+        <div id="directory-table-wrapper" class="hidden overflow-x-auto rounded-2xl border border-slate-800">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-900/90 text-[11px] uppercase tracking-wider text-slate-400">
+              <tr>
+                <th class="py-3 px-3">Pass ID</th>
+                <th class="py-3 px-3">Team</th>
+                <th class="py-3 px-3">College</th>
+                <th class="py-3 px-3">Theme</th>
+                <th class="py-3 px-3">Size</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3">Check-In</th>
+                <th class="py-3 px-3 organizer-col hidden">UTR ID</th>
+                <th class="py-3 px-3 organizer-col hidden">Proof</th>
+                <th class="py-3 px-3 text-right">Pass</th>
+              </tr>
+            </thead>
+            <tbody id="directory-tbody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PROJECT SUBMISSION & JURY SCORING ==================== -->
+  <section id="projects" class="py-16 sm:py-20 border-t border-slate-800/70 bg-slate-950/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-blue-950 text-blue-300 border border-blue-700/40 mb-3">
+          Build &amp; Showcase
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-3">Project Submission &amp; Jury Dashboard</h2>
+        <p class="text-slate-400 text-sm sm:text-base">
+          Registered teams submit their repo, live demo, tech stack and pitch using their <span class="font-mono text-blue-300">K27-XXXX</span> Pass ID. Jury members score projects out of 100 in real time.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <!-- Project submission form -->
+        <div class="lg:col-span-3 glass-card rounded-3xl p-6 sm:p-8 border border-slate-800">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
+              <i class="fa-solid fa-code-branch text-blue-400"></i> Submit Your Project
+            </h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-950 text-emerald-300 border border-emerald-700/50">Live Sync</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-5">Enter your Digital Entry Pass ID. You can update your submission any time before evaluation closes.</p>
+
+          <form id="submission-form" class="space-y-4" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="sub-pass-id" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Pass ID <span class="text-red-400">*</span></label>
+                <input id="sub-pass-id" type="text" maxlength="8" required placeholder="K27-XXXX" autocomplete="off" spellcheck="false"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm font-mono tracking-widest text-white uppercase placeholder-slate-500" />
+              </div>
+              <div>
+                <label for="sub-demo" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Live Demo URL <span class="text-slate-500 font-normal">(Optional)</span></label>
+                <input id="sub-demo" type="url" placeholder="https://your-demo.vercel.app"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-500" />
+              </div>
+            </div>
+            <div>
+              <label for="sub-github" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">GitHub Repository URL <span class="text-red-400">*</span></label>
+              <input id="sub-github" type="url" required placeholder="https://github.com/your-team/your-project"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-500" />
+            </div>
+            <div>
+              <label for="sub-stack" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Tech Stack <span class="text-red-400">*</span></label>
+              <input id="sub-stack" type="text" required placeholder="e.g., React, Node.js, SQLite, ESP32, TensorFlow"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-500" />
+            </div>
+            <div>
+              <label for="sub-pitch" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Pitch Summary <span class="text-red-400">*</span></label>
+              <textarea id="sub-pitch" rows="4" required maxlength="2000" placeholder="What problem does your project solve, how does it work, and what is its impact?"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none text-sm text-white placeholder-slate-500 resize-y"></textarea>
+            </div>
+            <p id="submission-error" class="hidden text-xs text-red-400"></p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-800">
+              <p class="text-[11px] text-slate-400"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> Pass ID is verified against registered teams on the server.</p>
+              <button id="submission-submit-btn" type="submit" class="px-7 py-3 rounded-2xl font-display font-bold text-sm text-white bg-gradient-to-r from-[#0A2E73] via-[#1D4ED8] to-[#DC2626] hover:opacity-95 shadow-lg shadow-blue-900/40 transition cursor-pointer">
+                <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Submit Project
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Jury scoring panel -->
+        <div class="lg:col-span-2 glass-card rounded-3xl p-6 border border-slate-800 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+              <i class="fa-solid fa-scale-balanced text-red-400"></i> Jury Dashboard
+            </h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-950 text-red-300 border border-red-800/50">100 PTS</span>
+          </div>
+          <p id="judge-hint" class="text-xs text-slate-400 leading-relaxed mb-4">
+            Innovation 30 &bull; Technical Execution 30 &bull; UI/UX 20 &bull; Impact 20. Sign in with your judge code or organizer password to score teams.
+          </p>
+          <div id="judge-auth-actions" class="flex flex-wrap gap-2 mb-4">
+            <button id="judge-login-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#DC2626] to-[#EF4444] hover:from-[#B91C1C] hover:to-[#DC2626] transition cursor-pointer">
+              <i class="fa-solid fa-right-to-bracket mr-1"></i> Judge Sign In
+            </button>
+          </div>
+          <div id="judge-panel" class="hidden flex-1 space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LIVE LEADERBOARD ==================== -->
+  <section id="leaderboard" class="py-16 sm:py-20 border-t border-slate-800/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-8">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-red-950 text-red-300 border border-red-700/40 mb-3">
+            Live Rankings
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Jury Leaderboard</h2>
+          <p class="text-slate-400 text-sm mt-1">Auto-ranked by average jury score across Innovation, Execution, UI/UX and Impact.</p>
+        </div>
+        <span id="leaderboard-count-badge" class="self-start md:self-auto px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-950 text-blue-300 border border-blue-700/50">0 Projects</span>
+      </div>
+
+      <div id="leaderboard-empty" class="text-center py-12 glass-card rounded-2xl">
+        <i class="fa-solid fa-ranking-star text-3xl text-slate-600 mb-3"></i>
+        <p class="text-slate-300 font-medium text-sm">No project submissions yet.</p>
+        <p class="text-xs text-slate-500 mt-1">Registered teams can submit their project above.</p>
+      </div>
+      <div id="leaderboard-list" class="hidden space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+      <div>
+        <div class="font-display font-extrabold text-lg text-white">BGTI <span class="text-blue-400">KRONIC 2K27</span></div>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          Brilliant Group of Technical Institutions (KNRR | BRIL | BRIG)<br />
+          Abdullapurmet, Hyderabad, Telangana.
+        </p>
+      </div>
+      <div>
+        <div class="font-display font-bold text-white mb-2">Coordinators</div>
+        <div class="space-y-1 text-xs text-slate-400">
+          <div><i class="fa-solid fa-phone text-blue-400 mr-1.5"></i> <a href="tel:+918332091729" class="hover:text-white">+91 83320 91729</a></div>
+          <div><i class="fa-solid fa-envelope text-red-400 mr-1.5"></i> <a href="mailto:akarapuswapanth98@gmail.com" class="hover:text-white">akarapuswapanth98@gmail.com</a></div>
+        </div>
+      </div>
+      <div class="flex flex-col sm:items-end justify-between gap-3">
+        <a href="https://chat.whatsapp.com/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition">
+          <i class="fa-brands fa-whatsapp text-sm"></i> Join Official WhatsApp Group
+        </a>
+        <div class="text-[11px] text-slate-500">&copy; 2027 BGTI KRONIC 2K27. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS & DRAWERS ==================== -->
+  <!-- Problem Detail Modal -->
+  <div id="problem-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl max-w-lg w-full p-6 border border-slate-700 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="modal-problem-id" class="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-blue-950 text-blue-300 border border-blue-700/40"></span>
+          <span id="modal-problem-difficulty" class="px-2.5 py-0.5 rounded text-xs font-semibold"></span>
+        </div>
+        <button id="close-problem-modal" type="button" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div>
+        <div id="modal-problem-theme" class="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1"></div>
+        <h3 id="modal-problem-title" class="font-display font-bold text-xl text-white"></h3>
+      </div>
+      <p id="modal-problem-desc" class="text-sm text-slate-300 leading-relaxed"></p>
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Evaluation Criteria</div>
+        <ul id="modal-problem-criteria" class="list-disc list-inside text-xs text-slate-300 space-y-1"></ul>
+      </div>
+      <button id="select-problem-btn" type="button" class="w-full py-3 rounded-xl font-display font-bold text-sm text-white bg-gradient-to-r from-[#0A2E73] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#DC2626] transition cursor-pointer">
+        Select This Problem for Registration
+      </button>
+    </div>
+  </div>
+
+  <!-- Digital Entry Pass Modal -->
+  <div id="ticket-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-blue-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-widest text-blue-400">Digital Entry Pass</span>
+        <button id="close-ticket-modal" type="button" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div id="ticket-team-id" class="font-mono font-extrabold text-2xl text-white">K27-XXXX</div>
+          <div id="ticket-team-name" class="font-display font-bold text-sm text-blue-300 truncate mt-0.5"></div>
+          <div id="ticket-status-badge" class="text-[11px] text-amber-300 font-semibold mt-1"></div>
+        </div>
+        <canvas id="ticket-qr-canvas" width="96" height="96" class="w-24 h-24 rounded-xl bg-white p-1 shrink-0"></canvas>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div><span class="text-slate-400 block">Team Leader</span><strong id="ticket-leader-name" class="text-white"></strong></div>
+        <div><span class="text-slate-400 block">Team Size</span><strong id="ticket-size" class="text-white"></strong></div>
+        <div class="col-span-2"><span class="text-slate-400 block">Theme</span><strong id="ticket-theme" class="text-white"></strong></div>
+        <div class="col-span-2"><span class="text-slate-400 block">Problem Statement</span><strong id="ticket-problem" class="text-slate-200"></strong></div>
+        <div class="col-span-2 font-mono text-slate-300" id="ticket-utr-id"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button id="copy-ticket-id-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">
+          <i class="fa-regular fa-copy mr-1"></i> Copy ID
+        </button>
+        <button id="print-ticket-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-600 text-white cursor-pointer">
+          <i class="fa-solid fa-print mr-1"></i> Print / PDF
+        </button>
+        <a id="ticket-mailto-btn" href="#" class="col-span-2 py-2.5 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white text-center">
+          <i class="fa-solid fa-envelope mr-1"></i> Email Backup to Organizer
+        </a>
+        <button id="ticket-done-btn" type="button" class="col-span-2 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0A2E73] to-[#1D4ED8] text-white cursor-pointer">
+          Done &rarr; View Directory
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screenshot Proof Modal -->
+  <div id="proof-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl max-w-md w-full p-5 border border-slate-700 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h4 id="proof-modal-title" class="font-display font-bold text-sm text-white truncate">Payment Proof</h4>
+        <button id="close-proof-modal" type="button" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <img id="proof-modal-img" src="" alt="Payment screenshot proof" class="w-full max-h-[70vh] object-contain rounded-xl bg-slate-950 border border-slate-800" />
+    </div>
+  </div>
+
+  <!-- Organizer / Judge Login Modal -->
+  <div id="admin-pin-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <form id="admin-pin-form" class="glass-card rounded-3xl max-w-sm w-full p-6 border border-slate-700 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h4 class="font-display font-bold text-lg text-white">Organizer / Judge Sign In</h4>
+          <p class="text-xs text-slate-400 mt-1">Authenticated on the server with a hashed password and signed session cookie.</p>
+        </div>
+        <button id="close-admin-pin-modal" type="button" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div>
+        <label for="admin-username-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Username <span class="text-slate-500 font-normal">(organizers only)</span></label>
+        <input id="admin-username-input" type="text" value="swapanth kumar" autocomplete="username" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white" />
+      </div>
+      <div>
+        <label for="admin-pin-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Password / Judge Code</label>
+        <input id="admin-pin-input" type="password" autocomplete="current-password" placeholder="Enter organizer password or judge code" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white placeholder-slate-500" />
+      </div>
+      <p id="admin-pin-error" class="hidden text-xs text-red-400"></p>
+      <button id="admin-login-submit-btn" type="submit" class="w-full py-2.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-[#0A2E73] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#DC2626] transition cursor-pointer">
+        <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Sign In
+      </button>
+    </form>
+  </div>
+
+  <!-- Jury Score Modal -->
+  <div id="score-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <form id="score-form" class="glass-card rounded-3xl max-w-lg w-full p-6 border border-slate-700 space-y-4 max-h-[92vh] overflow-y-auto" novalidate>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h4 class="font-display font-bold text-lg text-white"><i class="fa-solid fa-scale-balanced text-red-400 mr-2"></i>Jury Scoring</h4>
+          <p id="score-team-info" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <button id="close-score-modal" type="button" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div>
+        <label for="score-judge-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Judge Name <span class="text-red-400">*</span></label>
+        <input id="score-judge-name" type="text" required placeholder="Your full name" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white placeholder-slate-500" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="score-innovation" class="block text-xs font-medium text-slate-300 mb-1.5">Innovation <span class="text-blue-400">(0–30)</span></label>
+          <input id="score-innovation" type="number" min="0" max="30" step="1" value="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="score-execution" class="block text-xs font-medium text-slate-300 mb-1.5">Technical Execution <span class="text-blue-400">(0–30)</span></label>
+          <input id="score-execution" type="number" min="0" max="30" step="1" value="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="score-ui-ux" class="block text-xs font-medium text-slate-300 mb-1.5">UI/UX <span class="text-red-400">(0–20)</span></label>
+          <input id="score-ui-ux" type="number" min="0" max="20" step="1" value="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="score-impact" class="block text-xs font-medium text-slate-300 mb-1.5">Impact <span class="text-red-400">(0–20)</span></label>
+          <input id="score-impact" type="number" min="0" max="20" step="1" value="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 outline-none text-sm text-white" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-blue-700/40">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Score</span>
+        <span id="score-total" class="font-display font-extrabold text-2xl text-blue-400">0 <span class="text-xs text-slate-500">/ 100</span></span>
+      </div>
+      <p id="score-error" class="hidden text-xs text-red-400"></p>
+      <button id="score-submit-btn" type="submit" class="w-full py-3 rounded-xl font-display font-bold text-sm text-white bg-gradient-to-r from-[#0A2E73] via-[#1D4ED8] to-[#DC2626] hover:opacity-95 transition cursor-pointer">
+        <i class="fa-solid fa-check-double mr-1.5"></i> Save Score
+      </button>
+    </form>
+  </div>
+
+  <!-- Organizer Console Modal -->
+  <div id="admin-console-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-card rounded-3xl max-w-2xl w-full p-6 border border-slate-700 space-y-5 my-8 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h4 class="font-display font-bold text-lg text-white"><i class="fa-solid fa-user-shield text-blue-400 mr-2"></i>Organizer Console</h4>
+          <p id="console-role-line" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <button id="close-admin-console" type="button" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button id="console-export-reg-csv" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white cursor-pointer">
+          <i class="fa-solid fa-file-csv mr-1"></i> Registrations CSV
+        </button>
+        <button id="console-export-sub-csv" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-600 text-white cursor-pointer">
+          <i class="fa-solid fa-file-csv mr-1"></i> Submissions CSV
+        </button>
+        <button id="console-logout-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Sign Out
+        </button>
+      </div>
+
+      <!-- Email delivery status & test -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h5 class="font-display font-bold text-sm text-white"><i class="fa-solid fa-envelope-circle-check text-emerald-400 mr-1.5"></i>Email Delivery</h5>
+          <span id="email-mode-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-800/60">Outbox</span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Notifications are sent to <strong class="text-white">akarapuswapanth98@gmail.com</strong> and each team leader. Send a test email after setting <code class="font-mono text-blue-300">RESEND_API_KEY</code> or SMTP credentials in <code class="font-mono text-blue-300">.env</code>.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="send-test-email-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-[#0A2E73] to-[#1D4ED8] text-white cursor-pointer">
+            <i class="fa-solid fa-paper-plane mr-1"></i> Send Test Email
+          </button>
+          <button id="refresh-email-status-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+            <i class="fa-solid fa-rotate mr-1"></i> Refresh Status
+          </button>
+        </div>
+        <p id="email-test-result" class="hidden text-xs"></p>
+        <div id="email-outbox-list" class="space-y-1 text-[11px] max-h-28 overflow-y-auto"></div>
+      </div>
+
+      <!-- QR Check-In Scanner -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h5 class="font-display font-bold text-sm text-white"><i class="fa-solid fa-qrcode text-blue-400 mr-1.5"></i>One-Click QR Check-In Scanner</h5>
+          <span class="text-[10px] text-slate-500">Main Auditorium</span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Scan a team's Digital Entry Pass QR (encodes <span class="font-mono text-blue-300">K27-XXXX</span>) or enter the Pass ID manually to mark the team checked in.</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="start-scanner-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-[#0A2E73] to-[#1D4ED8] text-white cursor-pointer">
+            <i class="fa-solid fa-camera mr-1"></i> Start Camera Scanner
+          </button>
+          <button id="stop-scanner-btn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-950 text-red-300 border border-red-800/60 cursor-pointer">
+            <i class="fa-solid fa-stop mr-1"></i> Stop Scanner
+          </button>
+        </div>
+        <div id="qr-reader" class="hidden rounded-xl overflow-hidden bg-black/40"></div>
+        <form id="manual-checkin-form" class="flex flex-col sm:flex-row gap-2">
+          <input id="manual-checkin-input" type="text" maxlength="64" placeholder="Manual Pass ID (K27-XXXX)" autocomplete="off" spellcheck="false"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none text-sm font-mono uppercase text-white placeholder-slate-500" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-600 text-white cursor-pointer">
+            <i class="fa-solid fa-check mr-1"></i> Check In
+          </button>
+        </form>
+        <p id="checkin-result" class="hidden text-xs"></p>
+      </div>
+
+      <!-- Test Records -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h5 class="font-display font-bold text-sm text-white"><i class="fa-solid fa-flask-vial text-red-400 mr-1.5"></i>Test Records</h5>
+          <span id="test-records-count" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300">0 records</span>
+        </div>
+        <p class="text-xs text-slate-400">Registrations flagged as test data (UTR beginning with <code class="font-mono text-blue-300">TEST</code>) can be reviewed and cleared here. Clearing also removes their uploads and project submissions.</p>
+        <div id="test-records-list" class="space-y-1.5 text-xs max-h-40 overflow-y-auto"></div>
+        <button id="clear-test-records-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-950 hover:bg-red-900 text-red-300 border border-red-800/60 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+          <i class="fa-solid fa-trash mr-1"></i> Clear Test Records
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Test Suite Button -->
+  <button id="open-test-suite-float" type="button" title="Open Functional Test Suite" class="fixed bottom-5 left-5 z-30 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0A2E73] to-[#DC2626] text-white shadow-xl shadow-blue-950/60 flex items-center justify-center hover:scale-105 transition cursor-pointer">
+    <i class="fa-solid fa-vial-circle-check text-lg"></i>
+  </button>
+
+  <!-- Functional Test Suite Drawer -->
+  <div id="test-suite-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm"></div>
+  <aside id="test-suite-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-slate-950 border-l border-slate-800 shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div>
+        <h3 class="font-display font-bold text-lg text-white">Functional Test Suite</h3>
+        <p id="test-summary-text" class="text-xs text-slate-400">Run live checks on portal features</p>
+      </div>
+      <button id="close-test-suite" type="button" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="test-results-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    <div class="p-5 border-t border-slate-800">
+      <button id="run-all-checks-btn" type="button" class="w-full py-3 rounded-xl font-display font-bold text-sm text-white bg-gradient-to-r from-[#0A2E73] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#DC2626] transition cursor-pointer">
+        <i class="fa-solid fa-play mr-1.5"></i> Run All Checks
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN APPLICATION SCRIPTS ==================== -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

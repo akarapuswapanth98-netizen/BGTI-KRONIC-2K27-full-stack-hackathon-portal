@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: bgti-kronic-2k27-portal
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 26
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DATABASE_URL
+        value: file:./data/kronic.db
+      - key: UPLOAD_DIR
+        value: ./data/uploads
+      - key: ORGANIZER_EMAIL
+        value: akarapuswapanth98@gmail.com
+      - key: ADMIN_USERNAME
+        value: swapanth kumar
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JUDGE_CODE
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+    disk:
+      name: kronic-data
+      mountPath: /app/data
+      sizeGB: 1

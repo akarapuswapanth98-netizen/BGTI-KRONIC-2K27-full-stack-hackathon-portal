@@ -1,0 +1,37 @@
+{
+  "name": "bgti-kronic-2k27-portal",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Full-stack BGTI KRONIC 2K27 (Kronohack 2K27) National Level Hackathon Portal",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": [
+    "hackathon",
+    "bgti",
+    "kronic",
+    "kronohack",
+    "express",
+    "socket.io",
+    "sqlite"
+  ],
+  "author": "BGTI KRONIC 2K27 Organizers",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.1.0",
+    "socket.io": "^4.8.4"
+  }
+}
