@@ -1572,7 +1572,13 @@
         setSyncStatus('fallback');
         return;
       }
-      state.socket = window.io({ transports: ['websocket', 'polling'] });
+      // On Vercel, /socket.io/* is HTTP-rewritten to the Render backend, so WebSocket
+      // upgrades are unavailable there; Socket.IO long-polling keeps realtime sync alive.
+      const behindVercelProxy = /\.vercel\.app$/i.test(window.location.hostname) ||
+        window.__K27_PROXY_REALTIME__ === true;
+      state.socket = window.io({
+        transports: behindVercelProxy ? ['polling'] : ['websocket', 'polling']
+      });
       state.socket.on('connect', () => { state.socketConnected = true; setSyncStatus('live'); refreshPublicData(); });
       state.socket.on('disconnect', () => { state.socketConnected = false; setSyncStatus('reconnecting'); });
       state.socket.on('connect_error', () => { state.socketConnected = false; setSyncStatus('reconnecting'); });

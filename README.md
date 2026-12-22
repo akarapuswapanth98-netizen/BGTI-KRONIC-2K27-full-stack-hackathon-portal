@@ -149,8 +149,20 @@ Tables created automatically on first boot in `data/kronic.db` (WAL mode, foreig
 4. Set secrets in the Render dashboard: `ADMIN_PASSWORD`, `JWT_SECRET`, `JUDGE_CODE`, `RESEND_API_KEY`, `EMAIL_FROM`, `APP_BASE_URL=https://your-service.onrender.com`.
 5. Use a **paid instance with a persistent disk** for real event data — Render's free plan has an ephemeral filesystem, so DB/uploads would reset on redeploy.
 
-### Vercel / serverless note
-Vercel's serverless filesystem is read-only and ephemeral, so the embedded SQLite DB and file uploads cannot persist there. If you must deploy on Vercel, run the Express API on Render/Fly/Railway and proxy `/api` and `/socket.io` to it, or migrate the database to PostgreSQL/Supabase and uploads to Supabase Storage/S3 (the `.env.example` Supabase variables are placeholders for that path).
+### Vercel (frontend) + Render (backend) — recommended for Vercel hosting
+Vercel Functions have a read-only/ephemeral filesystem and cannot host the SQLite DB, uploaded screenshots or Socket.IO WebSockets. This repo is preconfigured to serve the static portal from **Vercel** while proxying `/api/*` and `/socket.io/*` to the **Render** backend:
+
+1. **Deploy the backend on Render first** using `render.yaml` (steps above). Note its URL, e.g. `https://bgti-kronic-2k27-portal.onrender.com`. Set `APP_BASE_URL` on Render to your **final Vercel URL** so email links point to the public portal.
+2. **Set the Render URL in `vercel.json`**: replace `https://YOUR-RENDER-SERVICE.onrender.com` in both rewrite destinations with your Render service URL, then commit.
+3. **Deploy to Vercel** (from this folder):
+   ```powershell
+   npx vercel --prod
+   ```
+   `vercel.json` serves `public/` as the static frontend and HTTP-rewrites `/api/(.*)` and `/socket.io/(.*)` to Render. Because the proxy is same-origin from the browser, the httpOnly admin session cookie works normally.
+4. **Realtime on Vercel:** `public/app.js` detects `*.vercel.app` and switches Socket.IO to **long-polling** (WebSockets cannot cross Vercel rewrites), so registrations, announcements, mentor queue and leaderboard still sync across devices. Direct visits to the Render URL use full WebSockets.
+5. `.vercelignore` excludes `.env`, `data/`, `storage/` and `node_modules/` from the Vercel upload.
+
+> Deploying this unmodified app directly as a standalone Vercel serverless function is **not supported** — the SQLite DB and payment screenshots would be lost on cold starts/redeploys. For pure Vercel serverless, migrate to PostgreSQL/Supabase + S3/Supabase Storage + SSE/polling.
 
 ### Supabase migration option
 Swap `server/db.js` for `@supabase/supabase-js` with the same SQL schema in Supabase SQL Editor, store screenshots in Supabase Storage, and use Supabase Realtime for the four sync channels. The frontend API contract (`/api/*` + Socket.IO event names) can be kept intact with an adapter.
