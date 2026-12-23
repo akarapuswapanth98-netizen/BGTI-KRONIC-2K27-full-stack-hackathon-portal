@@ -116,7 +116,7 @@ Every email (sent, failed or logged) is recorded in `email_outbox` with recipien
 Click the shield button (**Organizer Login**) in the header (or **Organizer View** / **Organizer Sign In** on the Live Desk) and enter `ADMIN_USERNAME` + `ADMIN_PASSWORD`. Sessions remain valid for 12 hours via an httpOnly cookie.
 
 Organizer capabilities:
-- **Directory → Organizer View:** full team data, leader contact info, UTR IDs, protected payment screenshots, status dropdown (`Pending Verification` / `Verified` / `Rejected`), stats and CSV export.
+- **Directory → Organizer View:** full team data, leader contact info, UTR IDs, protected payment screenshots, **Verify / Reject / Pending** payment buttons, stats and CSV export. Clicking **Reject** asks for confirmation and then **permanently deletes** the team's registration, uploaded screenshot, UTR, project submission, judge scores and related notification logs. Unlocking a Digital Entry Pass and venue check-in require `Verified` status.
 - **QR Check-In:** Organizer Console → **Start Camera Scanner**, or enter `K27-XXXX` manually. The Digital Entry Pass QR encodes the Pass ID directly (legacy `BGTI-K27|ID:K27-XXXX` strings also work).
 - **Live Announcements:** post/delete updates; the newest appears in the top banner on every device in real time.
 - **Mentor Help Queue:** claim/resolve tickets synced across devices.

@@ -461,6 +461,48 @@ test('CSV export neutralizes spreadsheet formula injection in user fields', asyn
   assert.equal(cleared.json.deleted, 1);
 });
 
+test('rejecting a payment automatically deletes all data for that team', async () => {
+  const created = await api('/api/registrations', {
+    method: 'POST',
+    form: makeRegistrationForm({ utr: 'TEST11223344', team: 'Reject Me Team' })
+  });
+  assert.equal(created.status, 201);
+  const reg = created.json.registration;
+  const shotFile = reg.screenshotUrl.split('/').pop();
+  assert.equal(fs.existsSync(path.join(uploadDir, shotFile)), true);
+
+  const sub = await api('/api/submissions', {
+    method: 'POST',
+    body: {
+      pass_id: reg.id,
+      github_url: 'https://github.com/reject/me',
+      tech_stack: 'Node.js',
+      pitch_summary: 'A submission that must be deleted when payment is rejected.'
+    }
+  });
+  assert.equal(sub.status, 201);
+
+  const result = await api(`/api/admin/registrations/${reg.id}/status`, {
+    method: 'PATCH', token: adminToken, body: { payment_status: 'Rejected' }
+  });
+  assert.equal(result.status, 200);
+  assert.equal(result.json.deleted, true);
+  assert.equal(result.json.id, reg.id);
+
+  assert.equal((await api('/api/admin/registrations', { token: adminToken }))
+    .json.registrations.some((r) => r.id === reg.id), false);
+  assert.equal((await api('/api/registrations')).json.registrations.some((r) => r.id === reg.id), false);
+  assert.equal((await api(`/api/passes/${reg.id}`)).status, 404);
+  assert.equal((await api('/api/leaderboard')).json.leaderboard.some((s) => s.passId === reg.id), false);
+  assert.equal(fs.existsSync(path.join(uploadDir, shotFile)), false);
+
+  const db = new DatabaseSync(dbFile);
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM email_outbox WHERE subject LIKE ? OR to_email = ?')
+    .get(`%${reg.id}%`, 'leader@example.edu.in').c, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM submissions WHERE registration_id = ?').get(reg.id).c, 0);
+  db.close();
+});
+
 test('public POST submissions are rate limited with HTTP 429', async () => {
   let lastStatus = null;
   let lastError = null;

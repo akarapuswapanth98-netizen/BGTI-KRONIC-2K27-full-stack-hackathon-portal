@@ -122,6 +122,14 @@ function screenshotFilenameFromUrl(url) {
   return /^[a-f0-9]{24}\.(png|jpg|jpeg|webp|gif)$/i.test(name) ? name : null;
 }
 
+/** Delete a registration together with its uploads, cascade submissions/scores, and email log rows. */
+function deleteRegistrationAndData(row) {
+  db.prepare('DELETE FROM registrations WHERE id = ?').run(row.id);
+  db.prepare('DELETE FROM email_outbox WHERE subject LIKE ? OR to_email = ?')
+    .run(`%${row.id}%`, row.leader_email || '');
+  removeUpload(path.join(uploadDir, screenshotFilenameFromUrl(row.screenshot_url) || '__none__'));
+}
+
 // ---------- DATA MAPPERS & QUERIES ----------
 function mapPublicRegistration(row) {
   return {
@@ -858,8 +866,16 @@ app.patch('/api/admin/registrations/:id/status', auth.requireAdmin, (req, res) =
   if (!PAYMENT_STATUSES.includes(status)) {
     return res.status(400).json({ error: 'Invalid payment status.' });
   }
-  const row = db.prepare('SELECT id FROM registrations WHERE id = ?').get(passId);
+  const row = db.prepare('SELECT * FROM registrations WHERE id = ?').get(passId);
   if (!row) return res.status(404).json({ error: 'Registration not found.' });
+  if (status === 'Rejected') {
+    // Rejected payments are removed completely: registration, screenshot,
+    // submissions/scores (FK cascade) and related notification logs.
+    deleteRegistrationAndData(row);
+    emitRegistrations();
+    emitLeaderboard();
+    return res.json({ deleted: true, id: passId, teamName: row.team_name });
+  }
   db.prepare('UPDATE registrations SET payment_status = ? WHERE id = ?').run(status, passId);
   const updated = mapAdminRegistration(db.prepare('SELECT * FROM registrations WHERE id = ?').get(passId));
   emitRegistrations();
@@ -942,14 +958,13 @@ app.get('/api/admin/test-records', auth.requireAdmin, (_req, res) => {
 
 app.delete('/api/admin/test-records', auth.requireAdmin, (_req, res) => {
   const rows = db.prepare(
-    `SELECT id, screenshot_url FROM registrations
+    `SELECT * FROM registrations
      WHERE is_test = 1 OR utr_id LIKE 'TEST%'`
   ).all();
   if (rows.length) {
     db.exec('BEGIN IMMEDIATE');
     try {
-      const del = db.prepare('DELETE FROM registrations WHERE id = ?');
-      for (const row of rows) del.run(row.id);
+      for (const row of rows) deleteRegistrationAndData(row);
       db.exec('COMMIT');
     } catch (err) {
       try { db.exec('ROLLBACK'); } catch { /* ignore */ }

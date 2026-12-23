@@ -1020,12 +1020,34 @@
         btn.addEventListener('click', async () => {
           const passId = btn.dataset.paymentStatus;
           const nextStatus = btn.dataset.status;
+          const teamRow = list.find((r) => r.id === passId);
+          if (nextStatus === 'Rejected') {
+            const ok = window.confirm(
+              `Reject payment for ${teamRow ? teamRow.teamName : passId} (${passId})?\n\n` +
+              'This permanently deletes the team registration, payment screenshot, UTR, ' +
+              'project submission and judge scores.'
+            );
+            if (!ok) return;
+          }
           btn.disabled = true;
           try {
             const data = await apiFetch(`/api/admin/registrations/${encodeURIComponent(passId)}/status`, {
               method: 'PATCH',
               body: { payment_status: nextStatus }
             });
+            if (data.deleted) {
+              state.adminRegistrations = state.adminRegistrations.filter((r) => r.id !== passId);
+              state.registrations = state.registrations.filter((r) => r.id !== passId);
+              state.leaderboard = state.leaderboard.filter((s) => s.passId !== passId);
+              if (state.myPassId === passId) state.myPassId = null;
+              document.getElementById('ticket-modal').classList.add('hidden');
+              document.getElementById('proof-modal').classList.add('hidden');
+              renderDirectory();
+              renderLeaderboard();
+              renderJudgePanel();
+              showToast(`Rejected ${data.teamName} (${passId}) — all team data deleted.`, 'info');
+              return;
+            }
             const idx = state.adminRegistrations.findIndex((r) => r.id === passId);
             if (idx >= 0) state.adminRegistrations[idx] = data.registration;
             const pubIdx = state.registrations.findIndex((r) => r.id === passId);
