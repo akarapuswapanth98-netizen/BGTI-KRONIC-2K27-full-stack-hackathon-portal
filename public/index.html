@@ -10,7 +10,7 @@
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,800;1,900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <!-- QRious: Lightweight client-side QR Code generator (canvas) -->
@@ -99,6 +99,22 @@
     }
     .k27-split-char { display: inline-block; will-change: transform, opacity; }
     .k27-tilt { transform-style: preserve-3d; will-change: transform; }
+    /* Cursive italic brand typography + interactive gradient shimmer */
+    .font-cursive { font-family: 'Dancing Script', cursive; }
+    .font-italic-display { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 800; }
+    .k27-gradient-text, .k27-gradient-char {
+      background: linear-gradient(90deg, #3B82F6, #60A5FA, #EF4444, #3B82F6);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: k27-shimmer 6s linear infinite;
+    }
+    .k27-char { display: inline-block; will-change: transform; }
+    @keyframes k27-shimmer { to { background-position: 220% center; } }
+    @media (prefers-reduced-motion: reduce) {
+      .k27-gradient-text, .k27-gradient-char { animation: none; }
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
@@ -128,7 +144,7 @@
         <a href="#home" class="flex items-center gap-3 group">
           <img src="/assets/bgti-logo.svg" alt="BGTI Official Logo" class="w-11 h-11 rounded-full bg-white object-contain shadow-lg shadow-blue-900/40 group-hover:scale-105 transition-transform shrink-0" />
           <div class="leading-tight">
-            <div class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white">
+            <div class="font-italic-display text-lg sm:text-xl tracking-tight text-white">
               BGTI <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-red-400">KRONIC 2K27</span>
             </div>
             <div class="text-[11px] text-slate-400 hidden sm:block">Brilliant Group of Technical Institutions</div>
@@ -206,8 +222,8 @@
           <span class="text-red-300 font-semibold">Deadline: Jan 5, 2027</span>
         </div>
 
-        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-7xl tracking-tight text-white leading-[1.08] mb-5">
-          BGTI <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#EF4444]">KRONIC 2K27</span>
+        <h1 id="hero-title" class="font-cursive italic font-bold text-5xl sm:text-6xl lg:text-8xl tracking-tight text-white leading-[1.1] mb-5" title="Hover for an interactive wave">
+          BGTI <span class="k27-gradient-text">KRONIC 2K27</span>
         </h1>
         <p class="text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto mb-8 leading-relaxed">
           12-Hour National Level Innovation Sprint hosted by
@@ -1047,7 +1063,7 @@
       <div>
         <div class="flex items-center gap-2.5">
           <img src="/assets/bgti-logo.svg" alt="BGTI" class="w-9 h-9 rounded-full bg-white object-contain shrink-0" />
-          <span class="font-display font-extrabold text-lg text-white">BGTI <span class="text-blue-400">KRONIC 2K27</span></span>
+          <span class="font-italic-display text-xl text-white">BGTI <span class="text-blue-400">KRONIC 2K27</span></span>
         </div>
         <p class="text-xs text-slate-400 mt-2 leading-relaxed">
           Brilliant Group of Technical Institutions (KNRR | BRIL | BRIG)<br />

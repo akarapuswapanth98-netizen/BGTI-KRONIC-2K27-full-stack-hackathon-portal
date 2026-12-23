@@ -27,6 +27,7 @@ function boot() {
     gsap.registerPlugin(ScrollTrigger);
     initSmoothScroll();
     initHeroTimeline();
+    initInteractiveHeroTitle();
     initPinnedThemesGallery();
     initScheduleScrub();
     initCardReveals();
@@ -70,6 +71,55 @@ function initHeroTimeline() {
   } catch (err) {
     console.warn('[immersive] Hero timeline skipped:', err);
   }
+}
+
+// ---------- INTERACTIVE CURSIVE HERO TITLE ----------
+function initInteractiveHeroTitle() {
+  if (reducedMotion) return;
+  const title = document.getElementById('hero-title');
+  if (!title || title.dataset.k27Interactive) return;
+  title.dataset.k27Interactive = '1';
+
+  const gradientSpan = title.querySelector('.k27-gradient-text');
+  const plainText = title.firstChild && title.firstChild.nodeType === Node.TEXT_NODE
+    ? title.firstChild.textContent
+    : 'BGTI ';
+
+  title.textContent = '';
+  const plainSpan = document.createElement('span');
+  plainSpan.textContent = plainText;
+  title.appendChild(plainSpan);
+  if (gradientSpan) title.appendChild(gradientSpan);
+
+  const wrapChars = (node, gradient) => {
+    const text = node.textContent;
+    const frag = document.createDocumentFragment();
+    for (const ch of text) {
+      const span = document.createElement('span');
+      span.className = 'k27-char' + (gradient ? ' k27-gradient-char' : '');
+      span.textContent = ch === ' ' ? '\u00A0' : ch;
+      frag.appendChild(span);
+    }
+    node.textContent = '';
+    node.appendChild(frag);
+  };
+  wrapChars(plainSpan, false);
+  if (gradientSpan) wrapChars(gradientSpan, true);
+
+  const chars = Array.from(title.querySelectorAll('.k27-char'));
+  title.addEventListener('pointerenter', () => {
+    gsap.fromTo(chars, { y: 0, scale: 1, rotateZ: 0 }, {
+      y: -12,
+      scale: 1.06,
+      rotateZ: (i) => (i % 2 ? 3 : -3),
+      duration: 0.42,
+      stagger: { each: 0.025, from: 'start' },
+      ease: 'power2.out',
+      yoyo: true,
+      repeat: 1,
+      overwrite: true
+    });
+  });
 }
 
 // ---------- PINNED HORIZONTAL THEMES GALLERY (scrub + snap, desktop) ----------
