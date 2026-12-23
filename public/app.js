@@ -399,6 +399,7 @@
       currentUser: null,
       organizerViewEnabled: false,
       pendingDraft: null,
+      myPassId: null,
       uploadedScreenshotFile: null,
       activeThemeFilter: 'all',
       currentModalProblem: null,
@@ -928,6 +929,12 @@
     }
 
     function findRegistrationById(id) {
+      // In organizer view prefer the full admin record (includes UTR + screenshotUrl),
+      // otherwise the public record may shadow it and hide payment proof.
+      if (state.organizerViewEnabled && isAdmin()) {
+        const adminReg = state.adminRegistrations.find((r) => r.id === id);
+        if (adminReg) return adminReg;
+      }
       return state.registrations.find((r) => r.id === id) ||
         state.adminRegistrations.find((r) => r.id === id) || null;
     }
@@ -998,17 +1005,16 @@
                 : `<span class="text-xs text-slate-500">None</span>`}
             </td>
             <td class="py-3 px-3 text-right">
-              <button type="button" data-view-pass="${escapeHtml(reg.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-950 text-blue-300 border border-blue-700/50 hover:bg-blue-900 transition cursor-pointer">View Pass</button>
+              ${reg.paymentStatus === 'Verified'
+                ? `<button type="button" data-view-pass="${escapeHtml(reg.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-950 text-blue-300 border border-blue-700/50 hover:bg-blue-900 transition cursor-pointer">View Pass</button>`
+                : `<span class="inline-block px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-950/60 text-amber-300 border border-amber-800/50" title="Digital Entry Pass unlocks after payment verification"><i class="fa-solid fa-lock mr-1"></i>${reg.paymentStatus === 'Rejected' ? 'Payment Rejected' : 'Awaiting Verification'}</span>`}
             </td>
           </tr>
         `;
       }).join('');
 
       tbody.querySelectorAll('[data-view-pass]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = findRegistrationById(btn.dataset.viewPass);
-          if (item) showTicketModal(item);
-        });
+        btn.addEventListener('click', () => openVerifiedPass(btn.dataset.viewPass));
       });
       tbody.querySelectorAll('[data-payment-status]').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -1040,9 +1046,14 @@
         btn.addEventListener('click', () => {
           const item = findRegistrationById(btn.dataset.viewProof);
           if (!item || !item.screenshotUrl) return;
-          document.getElementById('proof-modal-title').textContent = `${item.teamName} — UTR: ${item.utrId || 'N/A'}`;
+          document.getElementById('proof-modal-title').textContent = `${item.id} • ${item.teamName} — UTR: ${item.utrId || 'N/A'}`;
           const img = document.getElementById('proof-modal-img');
-          img.onerror = () => showToast('Could not load screenshot. Please sign in as organizer again.', 'error');
+          img.alt = `Payment screenshot for ${item.teamName} (${item.id})`;
+          img.onerror = () => {
+            img.removeAttribute('src');
+            document.getElementById('proof-modal').classList.add('hidden');
+            showToast('Could not load the payment screenshot. Please sign in as organizer again.', 'error');
+          };
           img.src = item.screenshotUrl;
           document.getElementById('proof-modal').classList.remove('hidden');
         });
@@ -1172,7 +1183,24 @@
       return `mailto:${encodeURIComponent(ORGANIZER_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
 
+    async function openVerifiedPass(passId) {
+      try {
+        const data = await apiFetch(`/api/passes/${encodeURIComponent(passId)}`);
+        showTicketModal(data.pass);
+      } catch (err) {
+        if (err.data && err.data.code === 'PAYMENT_NOT_VERIFIED') {
+          showToast('Payment is not verified yet. Your Digital Entry Pass will unlock after verification.', 'error');
+        } else {
+          showToast(err.message, 'error');
+        }
+      }
+    }
+
     function showTicketModal(reg) {
+      if (reg.paymentStatus && reg.paymentStatus !== 'Verified') {
+        showToast('Digital Entry Pass unlocks only after payment verification.', 'error');
+        return;
+      }
       document.getElementById('ticket-team-id').textContent = reg.id;
       document.getElementById('ticket-team-name').textContent = reg.teamName || '';
       document.getElementById('ticket-leader-name').textContent = reg.leaderName || '—';
@@ -1598,7 +1626,19 @@
       state.socket.on('disconnect', () => { state.socketConnected = false; setSyncStatus('reconnecting'); });
       state.socket.on('connect_error', () => { state.socketConnected = false; setSyncStatus('reconnecting'); });
       state.socket.on('registrations:update', (list) => {
+        const prevMine = state.myPassId
+          ? (state.registrations || []).find((r) => r.id === state.myPassId)
+          : null;
         state.registrations = list || [];
+        const nextMine = state.myPassId
+          ? state.registrations.find((r) => r.id === state.myPassId)
+          : null;
+        if (prevMine && nextMine && prevMine.paymentStatus !== 'Verified' && nextMine.paymentStatus === 'Verified') {
+          showToast('Payment verified! Your Digital Entry Pass is now available in Registered Teams → View Pass.', 'success');
+        }
+        if (document.getElementById('ticket-modal').classList.contains('hidden') === false && nextMine && nextMine.paymentStatus !== 'Verified') {
+          document.getElementById('ticket-modal').classList.add('hidden');
+        }
         renderDirectory();
         if (state.organizerViewEnabled && isAdmin()) loadAdminRegistrations();
       });
@@ -1968,7 +2008,10 @@
           if (!state.registrations.some((r) => r.id === reg.id)) state.registrations.unshift(reg);
           if (state.organizerViewEnabled && isAdmin()) await loadAdminRegistrations();
           renderDirectory();
-          showTicketModal(reg);
+          state.myPassId = reg.id;
+          document.getElementById('pending-pass-id').textContent = reg.id;
+          document.getElementById('pending-utr-id').textContent = reg.utrId || '—';
+          document.getElementById('payment-pending-modal').classList.remove('hidden');
           const delivered = data.notifications && data.notifications.organizer === 'sent';
           showToast(
             `Pass ${reg.id} created! ` + (delivered
@@ -1997,6 +2040,16 @@
           submitBtn.disabled = false;
           submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane mr-2"></i> Submit Verification';
         }
+      });
+
+      // Payment-pending modal (no pass issued until verified)
+      document.getElementById('close-pending-modal').addEventListener('click', () => {
+        document.getElementById('payment-pending-modal').classList.add('hidden');
+      });
+      document.getElementById('pending-view-directory-btn').addEventListener('click', () => {
+        document.getElementById('payment-pending-modal').classList.add('hidden');
+        switchTab('directory');
+        scrollToSection('register');
       });
 
       // Ticket modal

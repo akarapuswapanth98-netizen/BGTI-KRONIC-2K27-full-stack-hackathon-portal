@@ -498,6 +498,22 @@ app.get('/api/utr/:utr/check', (req, res) => {
   return res.json({ valid: true, available: !existing });
 });
 
+/** A scannable Digital Entry Pass is issued ONLY after payment is Verified. */
+app.get('/api/passes/:passId', (req, res) => {
+  const passId = clean(req.params.passId).toUpperCase();
+  if (!isValidPassId(passId)) return res.status(400).json({ error: 'Invalid Pass ID format.' });
+  const row = db.prepare('SELECT * FROM registrations WHERE id = ?').get(passId);
+  if (!row) return res.status(404).json({ error: 'No registration found for this Pass ID.' });
+  if (row.payment_status !== 'Verified') {
+    return res.status(403).json({
+      error: 'Your Digital Entry Pass unlocks after your payment is verified by the organizers.',
+      code: 'PAYMENT_NOT_VERIFIED',
+      paymentStatus: row.payment_status
+    });
+  }
+  return res.json({ pass: mapPublicRegistration(row) });
+});
+
 app.post('/api/registrations', registrationRateLimit, uploadScreenshot, async (req, res, next) => {
   const { errors, value } = validateRegistration(req.body, req.file);
   if (Object.keys(errors).length > 0) {
@@ -859,6 +875,12 @@ app.post('/api/admin/checkin', auth.requireAdmin, (req, res) => {
   }
   const row = db.prepare('SELECT * FROM registrations WHERE id = ?').get(passId);
   if (!row) return res.status(404).json({ error: `No registration found for ${passId}.` });
+  if (row.payment_status !== 'Verified') {
+    return res.status(409).json({
+      error: `Cannot check in ${passId}: payment status is "${row.payment_status}". Verify the payment first.`,
+      code: 'PAYMENT_NOT_VERIFIED'
+    });
+  }
   const alreadyCheckedIn = Boolean(row.checked_in);
   if (!alreadyCheckedIn) {
     db.prepare('UPDATE registrations SET checked_in = 1 WHERE id = ?').run(passId);

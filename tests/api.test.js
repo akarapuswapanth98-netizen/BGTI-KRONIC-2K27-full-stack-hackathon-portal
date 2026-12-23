@@ -223,6 +223,21 @@ test('registration stores screenshot, sends 2 emails and returns K27-XXXX pass',
   db.close();
 });
 
+test('Digital Entry Pass and check-in are blocked until payment is Verified', async () => {
+  const blockedPass = await api(`/api/passes/${passId}`);
+  assert.equal(blockedPass.status, 403);
+  assert.equal(blockedPass.json.code, 'PAYMENT_NOT_VERIFIED');
+
+  const blockedCheckin = await api('/api/admin/checkin', {
+    method: 'POST', token: adminToken, body: { pass_id: passId }
+  });
+  assert.equal(blockedCheckin.status, 409);
+  assert.equal(blockedCheckin.json.code, 'PAYMENT_NOT_VERIFIED');
+
+  const unknown = await api('/api/passes/K27-ZZZZ');
+  assert.equal(unknown.status, 404);
+});
+
 test('screenshot is protected behind organizer authentication', async () => {
   const denied = await api(`/api/admin/screenshots/${screenshotFilename}`);
   assert.equal(denied.status, 401);
@@ -283,6 +298,12 @@ test('organizer can view full details, verify payments and check in teams', asyn
   });
   assert.equal(verified.status, 200);
   assert.equal(verified.json.registration.paymentStatus, 'Verified');
+
+  const unlockedPass = await api(`/api/passes/${passId}`);
+  assert.equal(unlockedPass.status, 200);
+  assert.equal(unlockedPass.json.pass.id, passId);
+  assert.equal(unlockedPass.json.pass.utrId, undefined);
+  assert.equal(unlockedPass.json.pass.screenshotUrl, undefined);
 
   const checkin = await api('/api/admin/checkin', {
     method: 'POST', token: adminToken, body: { pass_id: `BGTI-K27|ID:${passId}|TEAM:Test` }
