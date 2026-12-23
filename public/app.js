@@ -375,7 +375,7 @@
       { q: 'Is food and Wi-Fi provided during the 12-hour sprint?', a: 'Yes! Lunch, evening refreshments, and high-speed campus Wi-Fi are included in the ₹600/- per team registration fee.' },
       { q: 'Can we use pre-built projects or templates?', a: 'No. Standard open-source libraries and starter boilerplates are allowed, but all core features and commits must be built during the hackathon on GitHub.' },
       { q: 'What is the refund policy?', a: 'The ₹600/- registration fee is non-refundable once payment is verified, but team member substitutions are allowed before Jan 20, 2027 by contacting the coordinators.' },
-      { q: 'Who can participate in BGTI KRONIC 2K27?', a: 'Undergraduate and postgraduate students from any recognized college/institution can form a team of 2 to 4 members.' }
+      { q: 'Who can participate in BGTI KRONO HACK 2K27?', a: 'This is an internal college hackathon exclusively for undergraduate and postgraduate students of Brilliant Group of Technical Institutions (KNRR | BRIL | BRIG). All team members must be BGTI students; form a team of 2 to 4 members.' }
     ];
 
 
@@ -385,7 +385,7 @@
     const PAYEE_NAME = 'AKARAPU SWAPANTH KUM';
     const FEE_AMOUNT = 600;
     const MAX_SCREENSHOT_MB = 3;
-    const UPI_URI = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${FEE_AMOUNT}&cu=INR&tn=${encodeURIComponent('BGTI KRONIC 2K27')}`;
+    const UPI_URI = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${FEE_AMOUNT}&cu=INR&tn=${encodeURIComponent('BGTI KRONO HACK 2K27')}`;
     const UTR_RE = /^[A-Z0-9]{12}$/;
     const PASS_RE = /^K27-[A-Z0-9]{4}$/;
     const TARGET_DATE = new Date('2027-01-23T09:00:00+05:30').getTime();
@@ -808,7 +808,7 @@
       updateInd(inds[2], 3, step === 3 ? 'active' : 'idle');
 
       if (step === 2) {
-        const note = state.pendingDraft ? `BGTI KRONIC 2K27 - ${state.pendingDraft.team_name}` : 'BGTI KRONIC 2K27';
+        const note = state.pendingDraft ? `BGTI KRONO HACK 2K27 - ${state.pendingDraft.team_name}` : 'BGTI KRONO HACK 2K27';
         const params = `pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${FEE_AMOUNT}&cu=INR&tn=${encodeURIComponent(note)}`;
         renderUpiQrCode();
         document.getElementById('open-upi-app-link').setAttribute('href', `upi://pay?${params}`);
@@ -1145,9 +1145,9 @@
 
     // ---------- 6. DIGITAL ENTRY PASS & MAILTO BACKUP ----------
     function buildMailtoHref(reg) {
-      const subject = `BGTI KRONIC 2K27 Registration: ${reg.teamName} (${reg.id})`;
+      const subject = `BGTI KRONO HACK 2K27 Registration: ${reg.teamName} (${reg.id})`;
       const body = [
-        'New Hackathon Registration — BGTI KRONIC 2K27',
+        'New Hackathon Registration — BGTI KRONO HACK 2K27',
         '---------------------------------------------',
         `Pass ID: ${reg.id}`,
         `Team Name: ${reg.teamName}`,

@@ -968,7 +968,7 @@ app.get('/api/admin/email/status', auth.requireAdmin, (_req, res) => {
   res.json({
     mode: emailService.getEmailMode(),
     organizerEmail: ORGANIZER_EMAIL,
-    from: String(process.env.EMAIL_FROM || 'BGTI KRONIC 2K27 <onboarding@resend.dev>').trim(),
+    from: String(process.env.EMAIL_FROM || 'BGTI KRONO HACK 2K27 <onboarding@resend.dev>').trim(),
     recent
   });
 });
@@ -976,10 +976,10 @@ app.get('/api/admin/email/status', auth.requireAdmin, (_req, res) => {
 app.post('/api/admin/email/test', auth.requireAdmin, async (_req, res) => {
   const result = await emailService.sendEmail({
     to: ORGANIZER_EMAIL,
-    subject: 'BGTI KRONIC 2K27 — Email Delivery Test',
-    text: `This is a test email from the BGTI KRONIC 2K27 portal (provider: ${emailService.getEmailMode()}).`,
+    subject: 'BGTI KRONO HACK 2K27 — Email Delivery Test',
+    text: `This is a test email from the BGTI KRONO HACK 2K27 portal (provider: ${emailService.getEmailMode()}).`,
     html: `<div style="font-family:Inter,Arial,sans-serif;padding:20px;color:#0f172a;">
-      <h2 style="color:#0A2E73;">BGTI KRONIC 2K27 — Email Delivery Test</h2>
+      <h2 style="color:#0A2E73;">BGTI KRONO HACK 2K27 — Email Delivery Test</h2>
       <p>This confirms that registration and payment notifications will be delivered to <strong>${ORGANIZER_EMAIL}</strong>.</p>
       <p style="color:#64748b;font-size:12px;">Provider: ${emailService.getEmailMode()}</p>
     </div>`

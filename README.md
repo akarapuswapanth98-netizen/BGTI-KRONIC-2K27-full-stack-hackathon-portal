@@ -1,6 +1,6 @@
-# BGTI KRONIC 2K27 — Full-Fledged Hackathon Portal
+# BGTI KRONO HACK 2K27 — Full-Fledged College Hackathon Portal
 
-**Kronohack 2K27** · Brilliant Group of Technical Institutions (BGTI), Abdullapurmet, Hyderabad  
+**Internal College-Level Hackathon** · Brilliant Group of Technical Institutions (BGTI), Abdullapurmet, Hyderabad  
 **Event:** Saturday, January 23, 2027 · 9:00 AM IST · Main Auditorium, Bril Campus  
 **Registration fee:** ₹600/- per team (2–4 members) · **Deadline:** Jan 5, 2027
 
@@ -37,7 +37,7 @@ A production-ready full-stack web application preserving the original dark-navy 
 - **Frontend:** Original `index.html` design system + Tailwind CDN + QRious + html5-qrcode + `/app.js`, enhanced by `/immersive.js` with locally vendored libraries in `public/vendor/`:
   - **GSAP 3.12.5 + ScrollTrigger 3.12.5** — hero entrance timeline, desktop pinned horizontal themes gallery (scrub + snap), schedule timeline scrub, card scroll reveals, prize-card tilt
   - **Lenis 1.1.13** — smooth scrolling synced to the GSAP ticker and section navigation
-  - **Three.js 0.160.0 + GLTFLoader + RoomEnvironment** — WebGL "Kronos Core" hero centerpiece with studio lighting, pointer parallax and optional `.glb` drop-in (`public/models/manifest.json`)
+  - **Three.js 0.160.0 + GLTFLoader + RoomEnvironment** — bundled in `/vendor` for optional future `.glb` models (`public/models/manifest.json`); hero 3D model disabled by request
   - **anime.js 4.2.0 `splitText`** — word/character reveal on section headings
 
 All motion respects `prefers-reduced-motion` and degrades gracefully without affecting registration, payments or API features.

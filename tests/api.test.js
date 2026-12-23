@@ -137,7 +137,7 @@ test.after(async () => {
 test('serves the portal HTML with app.js and Socket.IO client', async () => {
   const res = await api('/');
   assert.equal(res.status, 200);
-  assert.match(res.text, /BGTI KRONIC 2K27/);
+  assert.match(res.text, /BGTI KRONO HACK 2K27/);
   assert.match(res.text, /\/socket\.io\/socket\.io\.js/);
   assert.match(res.text, /\/app\.js/);
 });

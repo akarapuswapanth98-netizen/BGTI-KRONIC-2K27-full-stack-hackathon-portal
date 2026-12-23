@@ -28,13 +28,15 @@ function boot() {
     initSmoothScroll();
     initHeroTimeline();
     initInteractiveHeroTitle();
+    initInteractiveBrand();
     initPinnedThemesGallery();
     initScheduleScrub();
     initCardReveals();
     initCardTilt();
   }
   initAnimeSplitText();
-  initThreeHero();
+  // 3D hero model intentionally disabled; Three.js/GLTFLoader/RoomEnvironment
+  // remain bundled in /vendor for future optional .glb use.
   if (ScrollTrigger) ScrollTrigger.refresh();
 }
 
@@ -114,6 +116,28 @@ function initInteractiveHeroTitle() {
       rotateZ: (i) => (i % 2 ? 3 : -3),
       duration: 0.42,
       stagger: { each: 0.025, from: 'start' },
+      ease: 'power2.out',
+      yoyo: true,
+      repeat: 1,
+      overwrite: true
+    });
+  });
+}
+
+// ---------- INTERACTIVE HEADER BRAND ----------
+function initInteractiveBrand() {
+  if (reducedMotion) return;
+  const brand = document.getElementById('brand-lockup');
+  if (!brand || brand.dataset.k27Interactive) return;
+  brand.dataset.k27Interactive = '1';
+  const chars = Array.from(brand.querySelectorAll('.k27-brand-char'));
+  if (!chars.length) return;
+  brand.addEventListener('pointerenter', () => {
+    gsap.fromTo(chars, { y: 0, scale: 1 }, {
+      y: -3,
+      scale: 1.04,
+      duration: 0.28,
+      stagger: 0.06,
       ease: 'power2.out',
       yoyo: true,
       repeat: 1,

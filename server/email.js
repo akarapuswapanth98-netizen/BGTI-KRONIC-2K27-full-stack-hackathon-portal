@@ -17,7 +17,7 @@ const nodemailer = require('nodemailer');
 const { db } = require('./db');
 
 const ORGANIZER_EMAIL = String(process.env.ORGANIZER_EMAIL || 'akarapuswapanth98@gmail.com').trim();
-const EMAIL_FROM = String(process.env.EMAIL_FROM || 'BGTI KRONIC 2K27 <onboarding@resend.dev>').trim();
+const EMAIL_FROM = String(process.env.EMAIL_FROM || 'BGTI KRONO HACK 2K27 <onboarding@resend.dev>').trim();
 const RESEND_API_KEY = String(process.env.RESEND_API_KEY || '').trim();
 
 let smtpTransport = null;
@@ -163,7 +163,7 @@ function organizerEmailTemplate(reg, baseUrl) {
   return {
     subject: `New Registration: ${reg.teamName} (${reg.id}) — UTR ${reg.utrId}`,
     text: [
-      'NEW HACKATHON REGISTRATION — BGTI KRONIC 2K27',
+      'NEW HACKATHON REGISTRATION — BGTI KRONO HACK 2K27',
       '============================================',
       `Pass ID            : ${reg.id}`,
       `Team Name          : ${reg.teamName}`,
@@ -187,7 +187,7 @@ function organizerEmailTemplate(reg, baseUrl) {
       <div style="font-family:Inter,Arial,sans-serif;background:#f1f5f9;padding:24px;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dbe3f0;">
           <div style="background:linear-gradient(135deg,#0A2E73,#1D4ED8 60%,#DC2626);padding:22px 24px;color:#ffffff;">
-            <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.9;">BGTI KRONIC 2K27 • New Registration</div>
+            <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.9;">BGTI KRONO HACK 2K27 • New Registration</div>
             <div style="font-size:22px;font-weight:800;margin-top:4px;">${escapeHtml(reg.teamName)}</div>
             <div style="font-size:14px;margin-top:4px;">Pass ID: <strong>${escapeHtml(reg.id)}</strong> • UTR: <strong>${escapeHtml(reg.utrId)}</strong></div>
           </div>
@@ -213,11 +213,11 @@ function organizerEmailTemplate(reg, baseUrl) {
 
 function leaderEmailTemplate(reg, baseUrl) {
   return {
-    subject: `Registration Received — BGTI KRONIC 2K27 • Pass ${reg.id}`,
+    subject: `Registration Received — BGTI KRONO HACK 2K27 • Pass ${reg.id}`,
     text: [
       `Hi ${reg.leaderName},`,
       '',
-      `Your team "${reg.teamName}" is registered for BGTI KRONIC 2K27 (Kronohack 2K27)!`,
+      `Your team "${reg.teamName}" is registered for BGTI KRONO HACK 2K27, the BGTI internal college hackathon!`,
       `PASS ID: ${reg.id}`,
       '',
       'Event details:',
@@ -239,13 +239,13 @@ function leaderEmailTemplate(reg, baseUrl) {
       'Questions? Contact the coordinators: +91 83320 91729 | akarapuswapanth98@gmail.com',
       '',
       'See you at Bril Campus!',
-      'Team BGTI KRONIC 2K27'
+      'Team BGTI KRONO HACK 2K27'
     ].join('\n'),
     html: `
       <div style="font-family:Inter,Arial,sans-serif;background:#f1f5f9;padding:24px;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dbe3f0;">
           <div style="background:linear-gradient(135deg,#0A2E73,#1D4ED8 60%,#DC2626);padding:22px 24px;color:#ffffff;">
-            <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.9;">BGTI KRONIC 2K27 • Registration Confirmed</div>
+            <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.9;">BGTI KRONO HACK 2K27 • Registration Confirmed</div>
             <div style="font-size:22px;font-weight:800;margin-top:4px;">Welcome, ${escapeHtml(reg.teamName)}!</div>
             <div style="font-size:14px;margin-top:6px;">Your Digital Entry Pass ID is <strong style="font-size:16px;">${escapeHtml(reg.id)}</strong></div>
           </div>
