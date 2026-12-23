@@ -34,7 +34,13 @@ A production-ready full-stack web application preserving the original dark-navy 
 - **Uploads:** Multer → local disk (protected by admin auth)
 - **Auth:** bcryptjs + jsonwebtoken + httpOnly session cookie
 - **Email:** Resend HTTP API → SMTP (Nodemailer) → server outbox fallback
-- **Frontend:** Original `index.html` design system + Tailwind CDN + QRious + html5-qrcode + `/app.js`
+- **Frontend:** Original `index.html` design system + Tailwind CDN + QRious + html5-qrcode + `/app.js`, enhanced by `/immersive.js` with locally vendored libraries in `public/vendor/`:
+  - **GSAP 3.12.5 + ScrollTrigger 3.12.5** — hero entrance timeline, desktop pinned horizontal themes gallery (scrub + snap), schedule timeline scrub, card scroll reveals, prize-card tilt
+  - **Lenis 1.1.13** — smooth scrolling synced to the GSAP ticker and section navigation
+  - **Three.js 0.160.0 + GLTFLoader + RoomEnvironment** — WebGL "Kronos Core" hero centerpiece with studio lighting, pointer parallax and optional `.glb` drop-in (`public/models/manifest.json`)
+  - **anime.js 4.2.0 `splitText`** — word/character reveal on section headings
+
+All motion respects `prefers-reduced-motion` and degrades gracefully without affecting registration, payments or API features.
 
 > **Why this stack?** It is the zero-cost Node.js/Express + SQLite option from the build prompt. Everything required (database, storage, realtime, auth, email delivery) works with a single `npm install && npm start` and no external accounts. Optional Supabase variables remain in `.env.example` for teams that later migrate.
 

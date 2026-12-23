@@ -504,6 +504,13 @@
       ta.remove();
     }
 
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (typeof window.__k27ScrollTo === 'function') window.__k27ScrollTo(el);
+      else el.scrollIntoView({ behavior: 'smooth' });
+    }
+
     function setFieldError(inputEl, message) {
       const errEl = inputEl.parentElement.querySelector('.field-error');
       if (message) {
@@ -563,7 +570,7 @@
           state.activeThemeFilter = btn.dataset.themeJump;
           renderFilterBar();
           renderProblems();
-          document.getElementById('problems').scrollIntoView({ behavior: 'smooth' });
+          scrollToSection('problems');
         });
       });
     }
@@ -1830,7 +1837,7 @@
         }
         document.getElementById('problem-modal').classList.add('hidden');
         switchTab('register');
-        document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
+        scrollToSection('register');
       });
 
       document.getElementById('tab-register-btn').addEventListener('click', () => switchTab('register'));
@@ -1870,7 +1877,7 @@
           fee_amount: FEE_AMOUNT
         };
         setRegistrationStep(2);
-        document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
+        scrollToSection('register');
         showToast('Team details saved! Please scan QR or tap a UPI app to pay ₹600.', 'info');
       });
 
@@ -1878,7 +1885,7 @@
       document.getElementById('copy-upi-btn').addEventListener('click', () => copyTextSafe(UPI_ID));
       document.getElementById('complete-payment-btn').addEventListener('click', () => {
         setRegistrationStep(3);
-        document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
+        scrollToSection('register');
       });
       document.getElementById('back-to-step2-btn').addEventListener('click', () => setRegistrationStep(2));
 
@@ -2008,7 +2015,7 @@
         if (!state.currentUser) openLogin();
         else if (isAdmin()) openAdminConsole();
         else {
-          document.getElementById('projects').scrollIntoView({ behavior: 'smooth' });
+          scrollToSection('projects');
           showToast('Signed in as Judge — use the Jury Dashboard to score submissions.', 'info');
         }
       });
@@ -2260,4 +2267,5 @@
       setInterval(() => {
         if (!state.socketConnected) refreshPublicData();
       }, 20000);
+      window.dispatchEvent(new Event('k27:portal-ready'));
     });

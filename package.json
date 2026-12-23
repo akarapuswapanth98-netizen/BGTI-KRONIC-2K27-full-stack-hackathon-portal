@@ -25,13 +25,17 @@
   "author": "BGTI KRONIC 2K27 Organizers",
   "license": "MIT",
   "dependencies": {
+    "animejs": "^4.2.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "gsap": "^3.12.5",
     "jsonwebtoken": "^9.0.3",
+    "lenis": "^1.1.13",
     "multer": "^2.5.0",
     "nodemailer": "^11.1.0",
-    "socket.io": "^4.8.4"
+    "socket.io": "^4.8.4",
+    "three": "^0.160.0"
   }
 }
