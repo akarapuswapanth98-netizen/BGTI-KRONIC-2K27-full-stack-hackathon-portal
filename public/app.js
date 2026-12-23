@@ -968,9 +968,14 @@
       tbody.innerHTML = list.map((reg) => {
         const status = reg.paymentStatus || 'Pending Verification';
         const statusCell = adminMode
-          ? `<select data-status-select="${escapeHtml(reg.id)}" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 border border-slate-700 text-white outline-none focus:border-blue-500 cursor-pointer">
-               ${['Pending Verification', 'Verified', 'Rejected'].map((s) => `<option value="${s}" ${s === status ? 'selected' : ''}>${s}</option>`).join('')}
-             </select>`
+          ? `<div class="space-y-1.5 min-w-[130px]">
+               <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusBadgeClass(status)}">${escapeHtml(status)}</span>
+               <div class="flex flex-wrap gap-1">
+                 <button type="button" data-payment-status="${escapeHtml(reg.id)}" data-status="Verified" title="Mark payment Verified" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-700 hover:bg-emerald-600 text-white cursor-pointer ${status === 'Verified' ? 'opacity-50' : ''}">Verify</button>
+                 <button type="button" data-payment-status="${escapeHtml(reg.id)}" data-status="Rejected" title="Mark payment Rejected" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-700 hover:bg-red-600 text-white cursor-pointer ${status === 'Rejected' ? 'opacity-50' : ''}">Reject</button>
+                 <button type="button" data-payment-status="${escapeHtml(reg.id)}" data-status="Pending Verification" title="Reset to Pending Verification" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-white cursor-pointer ${status === 'Pending Verification' ? 'opacity-50' : ''}">Pending</button>
+               </div>
+             </div>`
           : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${statusBadgeClass(status)}">${escapeHtml(status)}</span>`;
         const checkInCell = reg.checkedIn
           ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/50"><i class="fa-solid fa-check"></i> Checked In</span>`
@@ -1005,13 +1010,15 @@
           if (item) showTicketModal(item);
         });
       });
-      tbody.querySelectorAll('[data-status-select]').forEach((sel) => {
-        sel.addEventListener('change', async () => {
-          const passId = sel.dataset.statusSelect;
+      tbody.querySelectorAll('[data-payment-status]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const passId = btn.dataset.paymentStatus;
+          const nextStatus = btn.dataset.status;
+          btn.disabled = true;
           try {
             const data = await apiFetch(`/api/admin/registrations/${encodeURIComponent(passId)}/status`, {
               method: 'PATCH',
-              body: { payment_status: sel.value }
+              body: { payment_status: nextStatus }
             });
             const idx = state.adminRegistrations.findIndex((r) => r.id === passId);
             if (idx >= 0) state.adminRegistrations[idx] = data.registration;
@@ -1021,6 +1028,7 @@
             showToast(`Marked ${data.registration.teamName} as ${data.registration.paymentStatus}`, 'success');
           } catch (err) {
             showToast(err.message, 'error');
+            btn.disabled = false;
             renderDirectory();
           }
         });
@@ -2029,7 +2037,7 @@
       });
       document.getElementById('admin-pin-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const username = document.getElementById('admin-username-input').value.trim() || 'admin';
+        const username = document.getElementById('admin-username-input').value.trim() || 'swapanth kumar';
         const password = document.getElementById('admin-pin-input').value;
         const err = document.getElementById('admin-pin-error');
         const btn = document.getElementById('admin-login-submit-btn');
@@ -2043,6 +2051,13 @@
           showToast(`Signed in as ${data.user.role === 'admin' ? 'Organizer' : 'Judge'} (${data.user.username})`, 'success');
           const pending = state.pendingAuthAction;
           state.pendingAuthAction = null;
+          // Make team & payment verification immediately visible after organizer sign-in
+          if (data.user.role === 'admin' && !(pending && pending.requiredRole === 'judge')) {
+            state.organizerViewEnabled = true;
+            switchTab('directory');
+            await loadAdminRegistrations();
+            scrollToSection('register');
+          }
           if (pending) {
             if (state.currentUser.role === 'admin' || state.currentUser.role === pending.requiredRole) {
               pending.onSuccess();
@@ -2119,6 +2134,15 @@
       document.getElementById('close-admin-console').addEventListener('click', () => {
         stopScanner();
         document.getElementById('admin-console-modal').classList.add('hidden');
+      });
+      document.getElementById('console-verify-payments-btn').addEventListener('click', async () => {
+        state.organizerViewEnabled = true;
+        document.getElementById('admin-console-modal').classList.add('hidden');
+        stopScanner();
+        switchTab('directory');
+        await loadAdminRegistrations();
+        scrollToSection('register');
+        showToast('Payment verification controls are now visible in Organizer View.', 'success');
       });
       document.getElementById('console-export-reg-csv').addEventListener('click', () => {
         window.location.href = '/api/admin/export/registrations.csv';
