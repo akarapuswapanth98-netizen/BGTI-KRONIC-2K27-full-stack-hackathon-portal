@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Brilliant Group of Technical Institutions, Hyderabad — BGTI">
+  <defs>
+    <path id="bgti-arc" d="M 41.4 175.1 A 96 96 0 1 1 198.6 175.1" />
+  </defs>
+
+  <!-- White emblem disc with official blue rings -->
+  <circle cx="120" cy="120" r="112" fill="#FFFFFF" stroke="#0B3D91" stroke-width="3.5" />
+  <circle cx="120" cy="120" r="77" fill="none" stroke="#0B3D91" stroke-width="2.5" />
+
+  <!-- Curved institutional name -->
+  <text fill="#D21F25" font-family="Arial Narrow, Arial, Helvetica, sans-serif" font-size="15.5" font-weight="800" letter-spacing="0.7">
+    <textPath href="#bgti-arc" startOffset="50%" text-anchor="middle">BRILLIANT GROUP OF TECHNICAL INSTITUTIONS</textPath>
+  </text>
+
+  <!-- Stylized BGTI double-chevron crest -->
+  <path d="M 60 116 C 82 101 104 80 120 48 C 136 80 158 101 180 116"
+        fill="none" stroke="#0B3D91" stroke-width="13" stroke-linecap="butt" stroke-linejoin="miter" />
+  <path d="M 78 136 C 94 122 110 105 120 82 C 130 105 146 122 162 136"
+        fill="none" stroke="#0B3D91" stroke-width="13" stroke-linecap="butt" stroke-linejoin="miter" />
+
+  <!-- BGTI wordmark -->
+  <text x="120" y="174" text-anchor="middle" fill="#0B3D91"
+        font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="900" letter-spacing="0.5">BGTI</text>
+
+  <!-- Location mark -->
+  <text x="72" y="196" text-anchor="middle" fill="#0B3D91" font-family="Arial, sans-serif" font-size="22" font-weight="900">*</text>
+  <text x="168" y="196" text-anchor="middle" fill="#0B3D91" font-family="Arial, sans-serif" font-size="22" font-weight="900">*</text>
+  <text x="120" y="203" text-anchor="middle" fill="#0B3D91"
+        font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="900" letter-spacing="3">HYD</text>
+</svg>

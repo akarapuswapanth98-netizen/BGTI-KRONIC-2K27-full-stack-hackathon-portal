@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BGTI KRONIC 2K27 — Official Hackathon Portal</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A2E73'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='36' font-weight='800' fill='white'%3EK%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="/assets/bgti-logo.svg" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -126,9 +126,7 @@
       <div class="flex items-center justify-between h-16 md:h-20">
         <!-- Brand Logo -->
         <a href="#home" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0A2E73] via-[#1D4ED8] to-[#DC2626] flex items-center justify-center shadow-lg shadow-blue-900/40 group-hover:scale-105 transition-transform">
-            <span class="font-display font-extrabold text-white text-lg tracking-tight">K</span>
-          </div>
+          <img src="/assets/bgti-logo.svg" alt="BGTI Official Logo" class="w-11 h-11 rounded-full bg-white object-contain shadow-lg shadow-blue-900/40 group-hover:scale-105 transition-transform shrink-0" />
           <div class="leading-tight">
             <div class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white">
               BGTI <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-red-400">KRONIC 2K27</span>
@@ -1047,7 +1045,10 @@
   <footer class="border-t border-slate-800/80 bg-slate-950 py-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
       <div>
-        <div class="font-display font-extrabold text-lg text-white">BGTI <span class="text-blue-400">KRONIC 2K27</span></div>
+        <div class="flex items-center gap-2.5">
+          <img src="/assets/bgti-logo.svg" alt="BGTI" class="w-9 h-9 rounded-full bg-white object-contain shrink-0" />
+          <span class="font-display font-extrabold text-lg text-white">BGTI <span class="text-blue-400">KRONIC 2K27</span></span>
+        </div>
         <p class="text-xs text-slate-400 mt-2 leading-relaxed">
           Brilliant Group of Technical Institutions (KNRR | BRIL | BRIG)<br />
           Abdullapurmet, Hyderabad, Telangana.
@@ -1098,8 +1099,11 @@
   <!-- Digital Entry Pass Modal -->
   <div id="ticket-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
     <div class="bg-slate-900 border border-blue-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-widest text-blue-400">Digital Entry Pass</span>
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <img src="/assets/bgti-logo.svg" alt="BGTI" class="w-8 h-8 rounded-full bg-white object-contain shrink-0" />
+          <span class="text-xs font-bold uppercase tracking-widest text-blue-400">Digital Entry Pass</span>
+        </div>
         <button id="close-ticket-modal" type="button" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-4">
